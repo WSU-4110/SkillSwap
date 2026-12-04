@@ -718,6 +718,8 @@ app.use('/api/messages', require('./routes/send-message'));
 
 // FR09 - Conversation History API
 app.use('/api/conversations', require('./routes/conversation-history'));
+// User Ranking API
+app.use('/api/rankings', require('./routes/user-ranking'));
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });
