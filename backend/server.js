@@ -41,6 +41,20 @@ app.use(session({
 }));
 
 
+// Recheck access for signed-in requests, including existing sessions.
+app.use('/api', async (req, res, next) => {
+  if (!req.session.userId) return next();
+  const [[account]] = await db.execute(
+    'SELECT is_suspended, session_version FROM users WHERE id = ?', [req.session.userId]
+  );
+  if (account && !account.is_suspended && account.session_version === (req.session.version ?? 0)) return next();
+  req.session.destroy(error => {
+    if (error) return next(error);
+    res.clearCookie('skillswap.sid', { path: '/' });
+    res.status(401).json({ message: 'Session ended. Please log in again.' });
+  });
+});
+
 // =========================
 // PROFILE IMAGE SETUP
 // =========================
@@ -210,7 +224,7 @@ app.post('/api/login', async (req, res) => {
 
   try {
     const [users] = await db.execute(
-      'SELECT id, name, email, password_hash FROM users WHERE email = ?',
+      'SELECT id, name, email, password_hash, is_suspended, session_version FROM users WHERE email = ?',
       [cleanEmail]
     );
 
@@ -225,6 +239,9 @@ app.post('/api/login', async (req, res) => {
       });
     }
 
+    if (user.is_suspended) {
+      return res.status(403).json({ message: 'This account is suspended.' });
+    }
     req.session.regenerate(error => {
       if (error) {
         return res.status(500).json({
@@ -233,6 +250,7 @@ app.post('/api/login', async (req, res) => {
       }
 
       req.session.userId = user.id;
+      req.session.version = user.session_version;
 
       req.session.save(error => {
         if (error) {
@@ -720,6 +738,7 @@ app.use('/api/messages', require('./routes/send-message'));
 app.use('/api/conversations', require('./routes/conversation-history'));
 app.use('/api/meetings', requireLogin, require('./routes/meetings'));
 app.use('/api/reports', requireLogin, require('./routes/user-reports'));
+app.use('/api/admin', requireLogin, require('./routes/admin'));
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });
