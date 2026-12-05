@@ -719,6 +719,7 @@ app.use('/api/messages', require('./routes/send-message'));
 // FR09 - Conversation History API
 app.use('/api/conversations', require('./routes/conversation-history'));
 app.use('/api/meetings', requireLogin, require('./routes/meetings'));
+app.use('/api/reports', requireLogin, require('./routes/user-reports'));
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });
