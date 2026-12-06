@@ -2773,6 +2773,8 @@ button[data-action="retry"]:disabled {
 /* FR13: Meeting Scheduling */
 
 .meeting-dialog {
+    position: fixed;
+    margin: auto;
     width: 90%;
     max-width: 480px;
     padding: 30px;
