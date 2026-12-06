@@ -1,0 +1,132 @@
+/* FR14 - Rating and Review Submission */
+.review-section {
+    max-width: 680px;
+    margin: 32px auto;
+    padding: 32px;
+    background: #fff;
+    border: 1px solid #e0e3e2;
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+.review-section h2 {
+    margin: 0 0 12px;
+    font-size: 26px;
+    color: #00594c;
+    text-align: center;
+}
+.review-section > p {
+    margin: 0 0 20px;
+    color: #666;
+    line-height: 1.6;
+    text-align: center;
+}
+.review-section [hidden] {
+    display: none !important;
+}
+#review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+#review-form label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #444;
+}
+#review-meeting,
+#review-comment {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    box-sizing: border-box;
+    background: #fff;
+    font: inherit;
+}
+#review-comment {
+    resize: vertical;
+    min-height: 130px;
+    line-height: 1.6;
+}
+.rating-fieldset {
+    border: none;
+    padding: 16px 0;
+    margin: 8px 0;
+    text-align: center;
+}
+.rating-fieldset legend {
+    margin: auto;
+    font-size: 17px;
+    font-weight: 500;
+}
+.star-rating {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+.star-rating button {
+    background: transparent;
+    border: none;
+    color: #dadce0;
+    font-size: 42px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.15s, transform 0.15s;
+}
+.star-rating button.selected,
+.star-rating button:hover {
+    color: #e6a700;
+}
+.star-rating button:hover {
+    transform: scale(1.12);
+}
+.review-section button:focus-visible,
+.review-section select:focus-visible,
+.review-section textarea:focus-visible {
+    outline: 2px solid #00594c;
+    outline-offset: 3px;
+}
+#rating-description,
+#review-character-count {
+    font-size: 13px;
+    color: #777;
+    margin: 4px 0;
+}
+#review-character-count {
+    text-align: right;
+}
+#submit-review-button {
+    align-self: flex-end;
+    background: #00594c;
+    color: white;
+    border: none;
+    border-radius: 24px;
+    padding: 12px 28px;
+    font-weight: 600;
+    cursor: pointer;
+}
+#submit-review-button:hover:not(:disabled) {
+    background: #004438;
+}
+#submit-review-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+#review-status.success {
+    color: #176b36;
+}
+#review-status.error {
+    color: #b42318;
+}
+@media (max-width: 600px) {
+    .review-section {
+        padding: 20px;
+        margin: 24px 0;
+    }
+    .star-rating {
+        gap: 6px;
+    }
+    .star-rating button {
+        font-size: 32px;
+    }
+}
