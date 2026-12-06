@@ -4,6 +4,7 @@ const db = require('../db');
 const router = express.Router();
 
 // FR15 - View Ratings and Reviews
+// NEW-04 - Review Filters and Sorting
 router.get('/:userId', async (req, res) => {
     if (!req.session || !req.session.userId) {
         return res.status(401).json({
@@ -17,6 +18,21 @@ router.get('/:userId', async (req, res) => {
         userId <= 0 || userId > 2147483647) {
         return res.status(400).json({
             message: 'Invalid user ID.'
+        });
+    }
+
+    const { rating, sort = 'newest' } = req.query;
+
+    if (rating !== undefined &&
+        (typeof rating !== 'string' || !/^[1-5]$/.test(rating))) {
+        return res.status(400).json({
+            message: 'Rating must be between 1 and 5.'
+        });
+    }
+
+    if (!['newest', 'oldest'].includes(sort)) {
+        return res.status(400).json({
+            message: 'Invalid sorting option.'
         });
     }
 
@@ -47,19 +63,35 @@ router.get('/:userId', async (req, res) => {
         const averageRating = totalReviews > 0
             ? Number(
                 (reviews.reduce(
-                    (sum, review) => sum + review.rating, 0
+                    (sum, review) => sum + Number(review.rating), 0
                 ) / totalReviews).toFixed(2)
             )
             : null;
+
+        // NEW-04: Filter reviews by rating
+        let filteredReviews = [...reviews];
+
+        if (rating !== undefined) {
+            filteredReviews = filteredReviews.filter(
+                review => Number(review.rating) === Number(rating)
+            );
+        }
+
+        // NEW-04: Sort reviews by date
+        if (sort === 'oldest') {
+            filteredReviews.reverse();
+        }
 
         return res.status(200).json({
             userId,
             averageRating,
             totalReviews,
-            reviews,
+            reviews: filteredReviews,
             message: totalReviews === 0
                 ? 'No reviews available for this user.'
-                : 'Reviews retrieved successfully.'
+                : filteredReviews.length === 0
+                    ? 'No reviews match the selected rating.'
+                    : 'Reviews retrieved successfully.'
         });
 
     } catch (error) {
