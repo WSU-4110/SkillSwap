@@ -1,0 +1,125 @@
+/* FR14 - Rating and Review Submission */
+
+.review-section {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 24px;
+}
+
+.review-section h2 {
+    margin-top: 0;
+    color: #00594c;
+}
+
+.review-section [hidden] {
+    display: none !important;
+}
+
+#review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#review-form label,
+.rating-fieldset legend {
+    font-weight: 600;
+}
+
+#review-meeting,
+#review-comment {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+#review-comment {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.rating-fieldset {
+    border: none;
+    padding: 0;
+    margin: 8px 0;
+}
+
+.star-rating {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.star-rating button {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    font-size: 36px;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.star-rating button.selected,
+.star-rating button:hover {
+    color: #d49b00;
+}
+
+.review-section button:focus-visible,
+.review-section select:focus-visible,
+.review-section textarea:focus-visible {
+    outline: 3px solid #00594c;
+    outline-offset: 3px;
+}
+
+#rating-description,
+#review-character-count {
+    font-size: 14px;
+    color: #666;
+    margin: 4px 0;
+}
+
+#review-character-count {
+    text-align: right;
+}
+
+#submit-review-button {
+    background: #00594c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#submit-review-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#review-status.success {
+    color: #176b36;
+}
+
+#review-status.error {
+    color: #b42318;
+}
+
+@media (max-width: 600px) {
+    .review-section {
+        padding: 16px;
+    }
+
+    .star-rating button {
+        font-size: 30px;
+    }
+
+    #submit-review-button {
+        width: 100%;
+    }
+}
