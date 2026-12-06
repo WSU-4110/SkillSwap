@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Profile - SkillSwap</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/review-display.css">
 <style id="global-unread-badge-style">
 .nav-buttons a[href="messages.html"] {
     position: relative;
@@ -113,10 +115,42 @@
                     <ul id="user-learn-skills"></ul>
                 </section>
             </div>
+
+            <!-- FR15 - Ratings and Reviews Display -->
+            <section class="reviews-panel" aria-labelledby="reviews-heading">
+                <h2 id="reviews-heading">Ratings &amp; Reviews</h2>
+
+                <p id="reviews-status" role="status" aria-live="polite">
+                    Loading reviews...
+                </p>
+
+                <div id="reviews-summary" class="reviews-summary" hidden>
+                    <div class="reviews-overall">
+                        <span id="reviews-average"></span>
+                        <div id="reviews-average-stars"></div>
+                        <span id="reviews-total"></span>
+                    </div>
+
+                    <div id="reviews-distribution"
+                         class="reviews-distribution"
+                         aria-label="Rating distribution">
+                    </div>
+                </div>
+
+                <div id="reviews-list" class="reviews-list"></div>
+
+                <button type="button"
+                        id="reviews-retry"
+                        class="reviews-retry"
+                        hidden>
+                    Try Again
+                </button>
+            </section>
         </div>
     </main>
 
     <script src="js/user-profile.js"></script>
+    <script src="js/review-display.js"></script>
     <script src="js/message-notifications.js"></script>
 <script>
 document.getElementById("logout-btn").addEventListener("click", async () => {
