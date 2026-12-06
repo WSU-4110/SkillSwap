@@ -71,6 +71,83 @@ function createStudentCard(user) {
 }
 
 // =========================
+// SPRINT 3: SUGGESTED STUDENT CARD
+// =========================
+
+function createSuggestedStudentCard(user) {
+    const card = document.createElement("article");
+    card.className = "suggested-student-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = user.name || "Unknown student";
+
+    const major = document.createElement("p");
+    major.className = "suggested-student-major";
+    major.textContent = user.major || "Major not provided";
+
+    const matchingSkills = Array.isArray(user.matchingSkills)
+        ? [...new Set(user.matchingSkills)]
+        : [];
+
+    const matchCount = document.createElement("span");
+    matchCount.className = "match-count";
+    matchCount.textContent =
+        matchingSkills.length +
+        (matchingSkills.length === 1
+            ? " matching skill"
+            : " matching skills");
+
+    const skillTags = document.createElement("div");
+    skillTags.className = "matching-skill-tags";
+
+    matchingSkills.forEach(function(skill) {
+        const tag = document.createElement("span");
+        tag.className = "matching-skill-tag";
+        tag.textContent = skill;
+        skillTags.appendChild(tag);
+    });
+
+    const rating = document.createElement("p");
+    rating.className = "suggested-student-rating";
+
+    if (user.totalReviews > 0) {
+        const star = document.createElement("span");
+        star.className = "suggested-rating-star";
+        star.textContent = "★ ";
+
+        rating.appendChild(star);
+
+        rating.append(
+            Number(user.averageRating).toFixed(1) +
+            " / 5 (" + user.totalReviews +
+            (user.totalReviews === 1 ? " review)" : " reviews)")
+        );
+    } else {
+        rating.textContent = user.rankingUnavailable
+            ? "Rating unavailable"
+            : "Not rated yet";
+    }
+
+    const link = document.createElement("a");
+    link.className = "suggested-profile-link";
+    link.href =
+        "user-profile.html?id=" + encodeURIComponent(user.id);
+    link.textContent = "View Profile";
+
+    card.append(
+        heading,
+        major,
+        matchCount,
+        skillTags,
+        rating,
+        link
+    );
+
+    return card;
+}
+
+
+// =========================
 // NFR-5: EMPTY STATES
 // =========================
 
@@ -139,6 +216,72 @@ function showRetryButton(status, message, retryAction) {
     });
 
     status.append(text, button);
+}
+
+// =========================
+// SPRINT 3: RANKED SUGGESTIONS
+// =========================
+
+async function rankSuggestedUsers(users) {
+    let rankings = new Map();
+    let rankingUnavailable = false;
+
+    try {
+        const response = await fetch(
+            API_URL + "/api/rankings",
+            {
+                credentials: "include",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not load rankings.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.rankings)) {
+            throw new Error("Unexpected ranking response.");
+        }
+
+        rankings = new Map(
+            data.rankings.map(user => [
+                String(user.id),
+                user
+            ])
+        );
+
+    } catch (error) {
+        console.warn("Rankings unavailable:", error);
+        rankingUnavailable = true;
+    }
+
+    return users.map(function(user) {
+        const ranking = rankings.get(String(user.id));
+
+        return {
+            ...user,
+            matchingSkills: Array.isArray(user.matchingSkills)
+                ? [...new Set(user.matchingSkills)]
+                : [],
+            averageRating: ranking
+                ? ranking.averageRating
+                : 0,
+            totalReviews: ranking
+                ? ranking.totalReviews
+                : 0,
+            rankingUnavailable
+        };
+
+    }).sort(function(a, b) {
+        return (
+            b.matchingSkills.length - a.matchingSkills.length ||
+            b.averageRating - a.averageRating ||
+            b.totalReviews - a.totalReviews ||
+            (a.name || "").localeCompare(b.name || "")
+        );
+    });
 }
 
 // =========================
@@ -212,11 +355,28 @@ async function loadStudents(endpoint, listId, statusId, emptyMessage) {
             return;
         }
 
-        data.users.forEach(function(user) {
-            list.appendChild(createStudentCard(user));
-        });
+if (listId === "suggested-users") {
+    const suggestedUsers = await rankSuggestedUsers(data.users);
 
-        showBrowseStatus(status, "");
+    suggestedUsers.forEach(function(user) {
+        list.appendChild(createSuggestedStudentCard(user));
+    });
+
+    showBrowseStatus(
+        status,
+        suggestedUsers.length +
+        (suggestedUsers.length === 1
+            ? " recommended student"
+            : " recommended students")
+    );
+
+} else {
+    data.users.forEach(function(user) {
+        list.appendChild(createStudentCard(user));
+    });
+
+    showBrowseStatus(status, "");
+}
 
     } catch (error) {
         console.error("Student loading error:", error);
