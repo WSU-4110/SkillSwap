@@ -1,0 +1,37 @@
+name: Backend Unit Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run backend unit tests
+        run: node --test tests/accept-request.test.js tests/reject-request.test.js tests/request-status.test.js tests/requests.test.js
+      - name: Run NEW04 Review and Search Filters tests
+        run: npx jest tests/review-search-filters.test.js tests/view-reviews.test.js --runInBand
