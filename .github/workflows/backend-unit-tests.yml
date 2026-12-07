@@ -33,3 +33,5 @@ jobs:
 
       - name: Run backend unit tests
         run: node --test tests/accept-request.test.js tests/reject-request.test.js tests/request-status.test.js tests/requests.test.js
+      - name: Run FR14 Rating and Review tests
+        run: npx jest tests/review-validation.test.js tests/submit-review.test.js --runInBand
