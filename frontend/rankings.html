@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Rankings - SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/rankings.css">
+    <style id="global-unread-badge-style">
+        .nav-buttons a[href="messages.html"] {
+            position: relative;
+        }
+        .global-unread-badge {
+            position: absolute;
+            top: -13px;
+            right: -17px;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #e5242b;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-sizing: border-box;
+        }
+        .global-unread-badge[hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="rankings-page">
+
+    <nav>
+        <a href="home.html" class="logo">
+            <img src="images/logo.png" alt="SkillSwap logo">
+            <span>SkillSwap</span>
+        </a>
+
+        <div class="nav-buttons">
+            <a href="home.html">Home</a>
+            <a href="browse.html">Browse</a>
+            <a href="rankings.html" aria-current="page">Rankings</a>
+            <a href="profile.html">My Profile</a>
+            <a href="requests.html">Requests</a>
+            <a href="messages.html">Messages<span id="global-message-badge" class="global-unread-badge" hidden></span></a>
+            <button type="button" id="logout-btn">Log Out</button>
+        </div>
+    </nav>
+
+    <main class="ranking-container">
+
+        <a href="browse.html" class="back-browse-button">
+            &larr; Back to Browse
+        </a>
+
+        <section class="ranking-hero">
+            <span class="ranking-hero-label">SKILLSWAP COMMUNITY</span>
+            <h1>Student Leaderboard</h1>
+            <p>
+                Discover our highest-rated students and connect
+                with trusted learning partners.
+            </p>
+        </section>
+
+        <section class="ranking-section"
+                 aria-labelledby="ranking-heading">
+
+            <div class="ranking-section-header">
+                <div>
+                    <h2 id="ranking-heading">Top-Rated Students</h2>
+                    <p>Ranked by average rating and review count.</p>
+                </div>
+                <span id="ranking-count" hidden></span>
+            </div>
+
+            <p id="ranking-status"
+               role="status"
+               aria-live="polite">
+                Loading student rankings...
+            </p>
+
+            <div id="ranking-list" class="ranking-list"></div>
+
+            <button type="button"
+                    id="ranking-retry"
+                    class="ranking-retry"
+                    hidden>
+                Try Again
+            </button>
+
+        </section>
+
+        <section class="ranking-explanation">
+            <h2>How rankings work</h2>
+            <p>
+                Students are ranked by their average rating.
+                When average ratings are equal, students with
+                more reviews are ranked higher. Only students
+                who have received reviews appear on the leaderboard.
+            </p>
+        </section>
+
+    </main>
+
+    <script src="js/rankings.js"></script>
+    <script src="js/message-notifications.js"></script>
+
+    <script>
+        document.getElementById("logout-btn")
+            .addEventListener("click", async () => {
+                const button = document.getElementById("logout-btn");
+                button.disabled = true;
+
+                try {
+                    const response = await fetch(
+                        "http://localhost:3000/api/logout",
+                        {
+                            method: "POST",
+                            credentials: "include"
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Logout failed");
+                    }
+
+                    window.location.replace("login.html");
+
+                } catch (error) {
+                    alert("Could not log out. Please try again.");
+                    button.disabled = false;
+                }
+            });
+    </script>
+
+</body>
+</html>
