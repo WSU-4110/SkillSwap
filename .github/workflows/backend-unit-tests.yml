@@ -2,7 +2,7 @@ name: Backend Unit Tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/fr15-view-ratings-reviews]
   push:
     branches: [main]
 
