@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Profile - SkillSwap</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/user-profile.css?v=1">
 <style id="global-unread-badge-style">
 .nav-buttons a[href="messages.html"] {
     position: relative;
@@ -32,7 +33,7 @@
 }
 </style>
 </head>
-<body>
+<body class="student-profile-page">
     <nav>
         <a href="home.html" class="logo">
             <img src="images/logo.png" alt="SkillSwap logo">
@@ -59,17 +60,24 @@
 
         <div id="user-profile-content" hidden>
             <section class="profile-header">
-                <img
-    id="user-profile-image"
-    alt="Student profile picture"
-    width="120"
-    height="120"
-    style="object-fit: cover; border-radius: 50%;"
-    hidden
->
+                <div class="profile-avatar-wrapper">
+    <div id="profile-avatar-fallback"
+         class="profile-avatar-fallback"
+         aria-hidden="true">
+        ?
+    </div>
+
+    <img
+        id="user-profile-image"
+        alt="Student profile picture"
+        width="120"
+        height="120"
+        hidden
+    >
+</div>
                 <div class="profile-info">
                     <h1 id="user-name"></h1>
-                    <p>Wayne State University</p>
+		<p class="profile-university">Wayne State University</p>
                     <p id="user-major"></p>
                 </div>
                 <a id="message-user-button"
@@ -117,7 +125,7 @@
         </div>
     </main>
 
-    <script src="js/user-profile.js"></script>
+    <script src="js/user-profile.js?v=1"></script>
     <script src="js/message-notifications.js"></script>
 <script>
 document.getElementById("logout-btn").addEventListener("click", async () => {

@@ -6,6 +6,7 @@ async function loadUserProfile() {
     const messageButton = document.getElementById("message-user-button");
     const requestButton = document.getElementById("send-request-button");
     const requestStatus = document.getElementById("request-status");
+
     const params = new URLSearchParams(window.location.search);
     const userId = params.get("id");
 
@@ -13,6 +14,7 @@ async function loadUserProfile() {
     messageButton.hidden = true;
     requestButton.hidden = true;
 
+    // Validate student ID.
     if (!userId || !/^[1-9]\d*$/.test(userId)) {
         status.textContent = "Invalid student profile.";
         return;
@@ -37,7 +39,8 @@ async function loadUserProfile() {
         }
 
         if (response.status === 404) {
-            status.textContent = "This user's profile could not be found.";
+            status.textContent =
+                "This user's profile could not be found.";
             return;
         }
 
@@ -52,124 +55,217 @@ async function loadUserProfile() {
             throw new Error("Unexpected profile response.");
         }
 
-        document.getElementById("user-name").textContent = user.name;
+        // =========================
+        // STUDENT INFORMATION
+        // =========================
+
+        document.getElementById("user-name").textContent =
+            user.name;
+
         document.getElementById("user-bio").textContent =
             user.bio || "No bio provided.";
 
-       const major = document.getElementById("user-major");
-major.textContent = user.major || "Major not provided.";
-major.hidden = false;
+        const major = document.getElementById("user-major");
 
-function displaySkills(listId, skills) {
-    const list = document.getElementById(listId);
-    list.replaceChildren();
+        major.textContent =
+            user.major || "Major not provided.";
 
-    const names = Array.isArray(skills) && skills.length > 0
-        ? skills
-        : ["No skills added yet."];
+        major.hidden = false;
 
-    names.forEach(function (name) {
-        const item = document.createElement("li");
-        item.textContent = name;
-        list.appendChild(item);
-    });
-}
+        // =========================
+        // TEACHING AND LEARNING SKILLS
+        // =========================
 
-displaySkills("user-teach-skills", user.teachSkills);
-displaySkills("user-learn-skills", user.learnSkills);
-document.querySelector(".profile-skills").hidden = false;
+        function displaySkills(listId, skills) {
+            const list = document.getElementById(listId);
 
-const image = document.getElementById("user-profile-image");
+            list.replaceChildren();
 
-image.onload = function () {
-    image.hidden = false;
-};
+            const names =
+                Array.isArray(skills) && skills.length > 0
+                    ? skills
+                    : ["No skills added yet."];
 
-image.onerror = function () {
-    image.hidden = true;
-};
+            names.forEach(function (name) {
+                const item = document.createElement("li");
 
-image.alt = user.name + "'s profile picture";
-image.src =
-    "http://localhost:3000/api/users/" +
-    encodeURIComponent(userId) +
-    "/profile/image";       
-document.title = user.name + " - SkillSwap";
+                item.textContent = name;
+
+                list.appendChild(item);
+            });
+        }
+
+        displaySkills("user-teach-skills", user.teachSkills);
+        displaySkills("user-learn-skills", user.learnSkills);
+
+        document.querySelector(".profile-skills").hidden = false;
+
+        // =========================
+        // PROFILE IMAGE AND INITIALS
+        // =========================
+
+        const image =
+            document.getElementById("user-profile-image");
+
+        const fallback =
+            document.getElementById("profile-avatar-fallback");
+
+        fallback.textContent = user.name.trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(word => word.charAt(0).toUpperCase())
+            .join("") || "?";
+
+        fallback.hidden = false;
+        image.hidden = true;
+
+        image.onload = function () {
+            image.hidden = false;
+            fallback.hidden = true;
+        };
+
+        image.onerror = function () {
+            image.hidden = true;
+            fallback.hidden = false;
+        };
+
+        image.alt = user.name + "'s profile picture";
+
+        image.src =
+            "http://localhost:3000/api/users/" +
+            encodeURIComponent(userId) +
+            "/profile/image";
+
+        document.title = user.name + " - SkillSwap";
+
         status.textContent = "";
         content.hidden = false;
 
-        // Allow messaging this student.
+        // =========================
+        // CHECK CONNECTION STATUS
+        // =========================
 
+        try {
+            const requestsResponse = await fetch(
+                "http://localhost:3000/api/requests",
+                {
+                    credentials: "include",
+                    cache: "no-store"
+                }
+            );
 
-        
-requestButton.hidden = false;
+            if (requestsResponse.status === 401) {
+                window.location.href = "login.html";
+                return;
+            }
 
-        // Check whether these students are connected.
-        const requestsResponse = await fetch("http://localhost:3000/api/requests",
-            { credentials: "include" }
-        );
+            if (!requestsResponse.ok) {
+                throw new Error("Could not check connections.");
+            }
 
-        if (!requestsResponse.ok) { throw new Error("Could not check connections.");
-        }
+            const requestsData = await requestsResponse.json();
 
-        const requestsData = await requestsResponse.json();
-        const related = (requestsData.requests || []).filter(r =>
-            Number(r.senderId) === Number(userId) ||
-            Number(r.recipientId) === Number(userId)
-        );
+            if (!Array.isArray(requestsData.requests)) {
+                throw new Error("Unexpected requests response.");
+            }
 
-        const accepted = related.some(r => r.status === "accepted");
-        const pending = related.some(r => r.status === "pending");
+            const related = requestsData.requests.filter(r =>
+                Number(r.senderId) === Number(userId) ||
+                Number(r.recipientId) === Number(userId)
+            );
 
-        if (accepted) {
-            requestButton.textContent = "Connected";
-            requestButton.disabled = true;
-            messageButton.href =
-                "messages.html?userId=" + encodeURIComponent(userId);
-            messageButton.hidden = false;
-        } else if (pending) {
-            requestButton.textContent = "Request Sent";
-            requestButton.disabled = true;
-        }
+            const accepted = related.some(
+                r => r.status === "accepted"
+            );
 
-requestButton.onclick = async function () {
-    requestButton.disabled = true;
-    requestStatus.textContent = "Sending request...";
+            const pending = related.some(
+                r => r.status === "pending"
+            );
 
-    try {
-        const response = await fetch("http://localhost:3000/api/requests", {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                recipientId: Number(userId)
-            })
-        });
+            requestButton.hidden = false;
+            requestButton.disabled = false;
+            requestButton.textContent = "Send Swap Request";
 
-        if (response.status === 401) {
-            window.location.href = "login.html";
+            if (accepted) {
+                requestButton.textContent = "Connected";
+                requestButton.disabled = true;
+
+                messageButton.href =
+                    "messages.html?userId=" +
+                    encodeURIComponent(userId);
+
+                messageButton.hidden = false;
+
+            } else if (pending) {
+                requestButton.textContent = "Request Sent";
+                requestButton.disabled = true;
+            }
+
+        } catch (error) {
+            console.error("Connection status error:", error);
+
+            requestButton.hidden = true;
+            messageButton.hidden = true;
+
+            requestStatus.textContent =
+                "Could not check connection status. Please refresh.";
+
             return;
         }
 
-        const data = await response.json();
+        // =========================
+        // SEND SWAP REQUEST
+        // =========================
 
-        if (!response.ok) {
-            throw new Error(data.message || "Could not send request.");
-        }
+        requestButton.onclick = async function () {
+            requestButton.disabled = true;
+            requestStatus.textContent = "Sending request...";
 
-        requestStatus.textContent = "Swap request sent!";
-        requestButton.textContent = "Request Sent";
+            try {
+                const response = await fetch(
+                    "http://localhost:3000/api/requests",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            recipientId: Number(userId)
+                        })
+                    }
+                );
+
+                if (response.status === 401) {
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Could not send request."
+                    );
+                }
+
+                requestStatus.textContent = "Swap request sent!";
+                requestButton.textContent = "Request Sent";
+
+            } catch (error) {
+                console.error("Swap request error:", error);
+
+                requestStatus.textContent =
+                    error.message || "Could not send request.";
+
+                requestButton.disabled = false;
+            }
+        };
+
     } catch (error) {
-        requestStatus.textContent = error.message;
-        requestButton.disabled = false;
-    }
-};
+        console.error("Profile loading error:", error);
 
-
-        
-    } catch (error) {
         status.textContent =
             "Could not load this profile. Please try refreshing.";
     }

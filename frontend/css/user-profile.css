@@ -1,0 +1,229 @@
+/* Student profile layout */
+
+.student-profile-page #user-profile-content {
+    max-width: 1000px;
+    margin: 20px auto;
+}
+
+.student-profile-page [hidden] {
+    display: none !important;
+}
+
+/* Profile header */
+
+.student-profile-page .profile-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 30px;
+    background: linear-gradient(135deg, #ffffff, #edf6ef);
+    border: 1px solid #dce8df;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(0, 60, 35, 0.08);
+    margin-bottom: 24px;
+}
+
+/* Profile avatar */
+
+.profile-avatar-wrapper {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+}
+
+.profile-avatar-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #dceee3;
+    color: #006b3f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 700;
+}
+
+#user-profile-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.student-profile-page .profile-info {
+    flex: 1;
+    min-width: 180px;
+    overflow-wrap: anywhere;
+}
+
+#user-name {
+    color: #174c36;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.profile-university {
+    color: #006b3f;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 6px 0;
+}
+
+#user-major {
+    color: #64756b;
+    font-size: 15px;
+    margin: 6px 0;
+}
+
+/* Biography and skills */
+
+.student-profile-page .profile-bio,
+.student-profile-page .skills-box {
+    background: #ffffff;
+    border: 1px solid #dce8df;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 3px 12px rgba(0, 60, 35, 0.05);
+}
+
+.student-profile-page .profile-bio {
+    margin-bottom: 24px;
+}
+
+.student-profile-page .profile-bio h2,
+.student-profile-page .skills-box h2 {
+    color: #174c36;
+    font-size: 20px;
+    margin: 0 0 16px;
+}
+
+#user-bio {
+    color: #475569;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.student-profile-page .profile-skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+#user-teach-skills,
+#user-learn-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+#user-teach-skills li,
+#user-learn-skills li {
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+#user-teach-skills li {
+    background: #e4f3e9;
+    color: #006b3f;
+}
+
+#user-learn-skills li {
+    background: #fff4d6;
+    color: #805b00;
+}
+
+/* Profile action buttons */
+
+.student-profile-page #message-user-button,
+.student-profile-page #send-request-button {
+    background: #006b3f;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.student-profile-page #message-user-button:hover,
+.student-profile-page #send-request-button:not(:disabled):hover {
+    background: #004d2d;
+}
+
+.student-profile-page #send-request-button:disabled {
+    background: #e2e8e4;
+    color: #52665a;
+    cursor: default;
+}
+
+.student-profile-page .swap-request-status {
+    font-size: 13px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+.student-profile-page #user-profile-status {
+    text-align: center;
+    color: #52665a;
+    padding: 12px;
+}
+
+.student-profile-page #user-profile-status:empty {
+    display: none;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+    .student-profile-page .profile-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 24px 16px;
+        gap: 16px;
+    }
+
+    .student-profile-page .profile-info {
+        min-width: 0;
+        width: 100%;
+    }
+
+    #user-name {
+        font-size: 25px;
+    }
+
+    .student-profile-page .profile-skills {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .student-profile-page .profile-bio,
+    .student-profile-page .skills-box {
+        padding: 18px;
+    }
+
+    .student-profile-page .swap-request-actions {
+        width: 100%;
+    }
+
+    .student-profile-page #message-user-button,
+    .student-profile-page #send-request-button {
+        box-sizing: border-box;
+        width: 100%;
+    }
+}
