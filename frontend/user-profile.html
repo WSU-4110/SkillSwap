@@ -148,6 +148,48 @@
                     ></div>
                 </div>
 
+                <!-- FR15 - Review Filtering and Sorting -->
+                <div id="reviews-controls" class="reviews-controls" hidden>
+                    <div class="reviews-filter-options">
+                        <div class="reviews-control">
+                            <label for="reviews-rating-filter">
+                                Filter by rating
+                            </label>
+
+                            <select id="reviews-rating-filter">
+                                <option value="all">All ratings</option>
+                                <option value="5">5 stars</option>
+                                <option value="4">4 stars</option>
+                                <option value="3">3 stars</option>
+                                <option value="2">2 stars</option>
+                                <option value="1">1 star</option>
+                            </select>
+                        </div>
+
+                        <div class="reviews-control">
+                            <label for="reviews-sort">
+                                Sort by
+                            </label>
+
+                            <select id="reviews-sort">
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="reviews-filter-footer">
+                        <p id="reviews-match-count"
+                           role="status"
+                           aria-live="polite">
+                        </p>
+
+                        <button type="button" id="reviews-reset">
+                            Reset filters
+                        </button>
+                    </div>
+                </div>
+
                 <div id="reviews-list" class="reviews-list"></div>
 
                 <button
