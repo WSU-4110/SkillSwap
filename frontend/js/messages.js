@@ -151,11 +151,14 @@ async function apiRequest(url, options = {}) {
         throw new Error("Please log in again.");
     }
 
-    if (!response.ok) {
-        throw new Error(
-            data.message || "Request failed: " + response.status
-        );
-    }
+if (!response.ok) {
+    const error = new Error(
+        data.message || "Request failed: " + response.status
+    );
+
+    error.status = response.status;
+    throw error;
+}
 
     return data;
 }
@@ -626,7 +629,15 @@ async function initializeMessages() {
     } catch (error) {
         console.error("Messages loading error:", error);
 
-        showMessageRetry(
+                if (error.status === 403) {
+            showMessageError(
+                conversationStatus,
+                "You must have an accepted swap request with this student before you can exchange messages or schedule a meeting."
+            );
+            otherUser = null;
+            return;
+        } 
+                showMessageRetry(
             conversationStatus,
             getMessageError(error, "load your messages"),
             initializeMessages
