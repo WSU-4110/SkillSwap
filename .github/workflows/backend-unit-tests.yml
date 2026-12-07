@@ -33,3 +33,6 @@ jobs:
 
       - name: Run backend unit tests
         run: node --test tests/accept-request.test.js tests/reject-request.test.js tests/request-status.test.js tests/requests.test.js
+
+      - name: Run FR08 Suggested Users tests
+        run: npx jest tests/suggested-users.test.js --runInBand
