@@ -619,6 +619,8 @@ app.use('/api/messages', require('./routes/send-message'));
 
 // FR09 - Conversation History API
 app.use('/api/conversations', require('./routes/conversation-history'));
+// FR15 - View Ratings and Reviews API
+app.use('/api/reviews', require('./routes/view-reviews'));
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });
