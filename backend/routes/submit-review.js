@@ -53,12 +53,12 @@ router.post('/', async (req, res) => {
         const meeting = meetings[0];
 
         // Verify meeting participation
-        if (reviewerId !== meeting.sender_id &&
-            reviewerId !== meeting.recipient_id) {
-            return res.status(403).json({
-                message: 'You did not participate in this meeting.'
-            });
-        }
+       if (reviewerId !== meeting.sender_id &&
+    reviewerId !== meeting.recipient_id) {
+    return res.status(404).json({
+        message: 'Meeting not found.'
+    });
+}
 
         // Only completed meetings can be reviewed
         if (meeting.status !== 'completed') {
@@ -122,7 +122,7 @@ router.post('/', async (req, res) => {
             });
         }
 
-        console.error('Review submission error:', error);
+        console.error('Review submission failed.');
 
         return res.status(500).json({
             message: 'Unable to save review. Please try again.'

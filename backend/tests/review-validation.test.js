@@ -9,6 +9,13 @@ describe('FR14 Review Validation Tests', () => {
     test('Accepts valid meeting ID', () => {
         expect(isValidMeetingId(1)).toBe(true);
     });
+    test('Accepts maximum meeting ID', () => {
+    expect(isValidMeetingId(2147483647)).toBe(true);
+});
+
+test('Rejects meeting ID above maximum', () => {
+    expect(isValidMeetingId(2147483648)).toBe(false);
+});
 
     test('Rejects invalid meeting IDs', () => {
         expect(isValidMeetingId(-1)).toBe(false);

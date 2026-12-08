@@ -1,7 +1,10 @@
+// Maximum signed MySQL INT value
+const MAX_MEETING_ID = 2147483647;
+
 function isValidMeetingId(meetingId) {
     return Number.isInteger(meetingId) &&
         meetingId > 0 &&
-        meetingId <= 2147483647;
+        meetingId <= MAX_MEETING_ID;
 }
 
 function isValidRating(rating) {

@@ -1,3 +1,4 @@
+
 const express = require('express');
 const request = require('supertest');
 const db = require('../db');
@@ -67,6 +68,7 @@ describe('FR14 Submit Rating and Review API', () => {
             .send(validReview);
 
         expect(response.status).toBe(404);
+        expect(response.body.message).toBe('Meeting not found.');
     });
 
     test('Rejects users outside the meeting', async () => {
@@ -78,7 +80,9 @@ describe('FR14 Submit Rating and Review API', () => {
             .post('/api/reviews')
             .send(validReview);
 
-        expect(response.status).toBe(403);
+        expect(response.status).toBe(404);
+        expect(response.body.message).toBe('Meeting not found.');
+        expect(db.execute).toHaveBeenCalledTimes(1);
     });
 
     test('Rejects incomplete meetings', async () => {
@@ -105,6 +109,23 @@ describe('FR14 Submit Rating and Review API', () => {
         expect(response.status).toBe(409);
     });
 
+    test('Handles duplicate errors during insertion', async () => {
+        const duplicateError = new Error('Duplicate review');
+        duplicateError.code = 'ER_DUP_ENTRY';
+
+        db.execute
+            .mockResolvedValueOnce([[completedMeeting]])
+            .mockResolvedValueOnce([[]])
+            .mockRejectedValueOnce(duplicateError);
+
+        const response = await request(createApp(1))
+            .post('/api/reviews')
+            .send(validReview);
+
+        expect(response.status).toBe(409);
+        expect(db.execute).toHaveBeenCalledTimes(3);
+    });
+
     test('Successfully submits a valid review', async () => {
         db.execute
             .mockResolvedValueOnce([[completedMeeting]])
@@ -122,6 +143,26 @@ describe('FR14 Submit Rating and Review API', () => {
             3,
             expect.stringContaining('INSERT INTO reviews'),
             [1, 1, 2, 5, 'Great experience!']
+        );
+    });
+
+    test('Recipient can successfully submit a review', async () => {
+        db.execute
+            .mockResolvedValueOnce([[completedMeeting]])
+            .mockResolvedValueOnce([[]])
+            .mockResolvedValueOnce([{ insertId: 11 }]);
+
+        const response = await request(createApp(2))
+            .post('/api/reviews')
+            .send(validReview);
+
+        expect(response.status).toBe(201);
+        expect(response.body.reviewId).toBe(11);
+
+        expect(db.execute).toHaveBeenNthCalledWith(
+            3,
+            expect.stringContaining('INSERT INTO reviews'),
+            [1, 2, 1, 5, 'Great experience!']
         );
     });
 
