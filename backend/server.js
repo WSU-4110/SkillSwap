@@ -42,20 +42,7 @@ app.use(session({
 }));
 
 
-// Recheck access for signed-in requests, including existing sessions.
-app.use('/api', async (req, res, next) => {
-  if (!req.session.userId) return next();
-  const expired = Date.now() - (req.session.startedAt ?? 0) >= 8 * 60 * 60 * 1000;
-  const [[account]] = await db.execute(
-    'SELECT is_suspended, session_version FROM users WHERE id = ?', [req.session.userId]
-  );
-  if (!expired && account && !account.is_suspended && account.session_version === (req.session.version ?? 0)) return next();
-  req.session.destroy(error => {
-    if (error) return next(error);
-    res.clearCookie('skillswap.sid', { path: '/' });
-    res.status(401).json({ message: 'Session ended. Please log in again.' });
-  });
-});
+app.use('/api', require('./middleware/check-session'));
 
 // =========================
 // PROFILE IMAGE SETUP
