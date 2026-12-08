@@ -30,7 +30,7 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: node --test tests/accept-request.test.js tests/reject-request.test.js tests/request-status.test.js tests/requests.test.js
+      - run: node --test tests/accept-request.test.js tests/reject-request.test.js tests/request-status.test.js tests/requests.test.js tests/meeting-input.test.js tests/report-input.test.js tests/admin-input.test.js tests/session-lifetime.test.js
       - run: npm run test:sprint3
         env:
           TEST_MYSQL_PASSWORD: local-ci-only
