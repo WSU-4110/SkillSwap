@@ -525,11 +525,11 @@ function createScheduleMeetingButton(request) {
 }
 
 document.getElementById("close-meeting-dialog")
-    .addEventListener("click", () => {
+    ?.addEventListener("click", () => {
         meetingDialog.close();
     });
 
-    meetingForm.addEventListener("submit", async (event) => {
+    meetingForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const date = document.getElementById("meeting-date").value;
@@ -599,4 +599,17 @@ document.getElementById("close-meeting-dialog")
     }
 });
 
-loadRequests();
+if (typeof module === "undefined" || !module.exports) {
+    loadRequests();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+        showRequestError,
+        showRequestStatus,
+        getRequestErrorMessage,
+        showRequestsEmptyState,
+        showRequestsRetryButton,
+        loadRequests
+    };
+}
