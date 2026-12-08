@@ -1,16 +1,16 @@
-name: Backend Unit Tests
+name: CI
 
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  unit-tests:
+  backend-tests:
+    name: Backend Unit Tests
     runs-on: ubuntu-latest
 
     defaults:
@@ -19,20 +19,41 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 20
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run backend unit tests
-        run: node --test tests/accept-request.test.js tests/reject-request.test.js tests/request-status.test.js tests/requests.test.js
-
       - name: Run FR08 Suggested Users tests
         run: npx jest tests/suggested-users.test.js --runInBand
+
+      - name: Unit tests
+        run: npm test -- --verbose
+
+  frontend-tests:
+    name: Frontend Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test -- --verbose
