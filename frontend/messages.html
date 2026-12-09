@@ -344,6 +344,194 @@
                 align-items: stretch;
             }
         }
+
+        /* Enhanced messaging interface */
+
+.conversation-filters {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.conversation-filter {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #cdded4;
+    border-radius: 8px;
+    background: white;
+    color: #0c554a;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.conversation-filter.active {
+    background: #0c554a;
+    color: white;
+    border-color: #0c554a;
+}
+
+.conversation-item.unread-conversation {
+    background: #e4f2e9;
+    border-left-color: #e5b83b;
+}
+
+.unread-conversation .conversation-preview {
+    font-weight: 600;
+    color: #194c42;
+}
+
+.chat-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.chat-profile-button,
+.chat-meeting-button {
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.chat-profile-button {
+    border: 1px solid #0c554a;
+    color: #0c554a;
+    background: white;
+}
+
+.chat-meeting-button {
+    border: none;
+    background: #0c554a;
+    color: #ffcc33;
+}
+
+.chat-meeting-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Meeting scheduling dialog */
+
+.chat-meeting-dialog {
+    position: fixed;
+    margin: auto;
+    width: min(440px, calc(100% - 32px));
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 28px;
+    border: 1px solid #d6e5dc;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 12px 40px #00000026;
+}
+
+.chat-meeting-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.chat-meeting-dialog h2 {
+    color: #0c554a;
+    margin: 0 0 10px;
+}
+
+.chat-meeting-dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.chat-meeting-dialog label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #194c42;
+}
+
+.chat-meeting-dialog input,
+.chat-meeting-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cdded4;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.chat-meeting-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.chat-meeting-actions button {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#close-chat-meeting {
+    background: white;
+    color: #0c554a;
+    border: 1px solid #cdded4;
+}
+
+#confirm-chat-meeting {
+    background: #0c554a;
+    color: #ffcc33;
+    border: none;
+}
+
+#confirm-chat-meeting:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#chat-meeting-status {
+    font-size: 13px;
+}
+
+/* Responsive messaging layout */
+
+@media (max-width: 900px) {
+    .chat-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(450px, 1fr);
+        height: auto;
+        min-height: 600px;
+    }
+
+    .chat-sidebar {
+        border-right: none;
+        border-bottom: 1px solid #d6e5dc;
+    }
+
+    .chat-header {
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    .chat-header-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .chat-header-actions > * {
+        flex: 1;
+        text-align: center;
+    }
+
+    .message-list {
+        padding: 12px;
+    }
+}
     </style>
     <style id="global-unread-badge-style">
         .nav-buttons a[href="messages.html"] {
@@ -421,6 +609,22 @@
                 <div class="chat-sidebar-heading">
                     <h2>Chats</h2>
                     <p id="conversation-count">Loading...</p>
+                    <div class="conversation-filters" aria-label="Filter conversations">
+                    <button type="button"
+                        class="conversation-filter active"
+                        data-filter="all"
+                        aria-pressed="true">
+                        All Chats
+                    </button>
+
+                    <button type="button"
+                        class="conversation-filter"
+                        data-filter="unread"
+                        aria-pressed="false">
+                        Unread
+                        <span id="unread-filter-count" hidden>0</span>
+                    </button>
+                </div>
                     <form id="student-search-form" role="search" style="display: flex; gap: 6px; margin-top: 15px;">
                         <input type="search" id="student-search-input" placeholder="Search students..."
                             aria-label="Search students by name" required
@@ -453,6 +657,19 @@
                             <h2 id="conversation-name"></h2>
                             <p>SkillSwap Student</p>
                         </div>
+
+                        <div class="chat-header-actions">
+                        <a id="chat-profile-link" class="chat-profile-button">
+                            View Profile
+                        </a>
+
+                        <button type="button"
+                            id="schedule-meeting-button"
+                            class="chat-meeting-button"
+                            disabled>
+                            Schedule Meeting
+                        </button>
+                    </div>
                     </header>
 
                     <div id="message-list" class="message-list" aria-live="polite"></div>
@@ -476,6 +693,37 @@
         </div>
 
     </main>
+
+    <dialog id="chat-meeting-dialog" class="chat-meeting-dialog">
+    <h2>Schedule a Meeting</h2>
+    <p>Choose a date and time for your skill swap session.</p>
+
+    <form id="chat-meeting-form">
+        <label for="chat-meeting-date">Meeting Date</label>
+        <input type="date" id="chat-meeting-date" required>
+
+        <label for="chat-meeting-time">Meeting Time</label>
+        <input type="time" id="chat-meeting-time" required>
+
+        <label for="chat-meeting-details">Meeting Details</label>
+        <textarea id="chat-meeting-details"
+            maxlength="500"
+            rows="4"
+            placeholder="Location, meeting link, or session details..."></textarea>
+
+        <p id="chat-meeting-status" role="status" aria-live="polite"></p>
+
+        <div class="chat-meeting-actions">
+            <button type="button" id="close-chat-meeting">
+                Cancel
+            </button>
+
+            <button type="submit" id="confirm-chat-meeting">
+                Schedule Meeting
+            </button>
+        </div>
+    </form>
+</dialog>
 
     <script src="js/messages.js"></script>
 

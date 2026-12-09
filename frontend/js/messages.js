@@ -36,6 +36,25 @@ let currentUser = null;
 let otherUser = null;
 let messages = [];
 
+
+let activeConversationFilter = "all";
+let cachedConversations = [];
+let acceptedSwapRequestId = null;
+let refreshInProgress = false;
+
+const conversationFilters =
+    document.querySelectorAll(".conversation-filter");
+
+const unreadFilterCount =
+    document.getElementById("unread-filter-count");
+
+const chatProfileLink =
+    document.getElementById("chat-profile-link");
+
+const scheduleMeetingButton =
+    document.getElementById("schedule-meeting-button");
+
+
 // =========================
 // NFR-5: ERROR HANDLING
 // =========================
@@ -132,11 +151,14 @@ async function apiRequest(url, options = {}) {
         throw new Error("Please log in again.");
     }
 
-    if (!response.ok) {
-        throw new Error(
-            data.message || "Request failed: " + response.status
-        );
-    }
+if (!response.ok) {
+    const error = new Error(
+        data.message || "Request failed: " + response.status
+    );
+
+    error.status = response.status;
+    throw error;
+}
 
     return data;
 }
@@ -261,7 +283,12 @@ async function loadConversations() {
         throw new Error("Invalid conversation response.");
     }
 
-    const conversations = data.conversations;
+cachedConversations = data.conversations;
+renderConversations();
+}
+
+function renderConversations() {
+    const conversations = cachedConversations;
 
     conversationList.replaceChildren();
 
@@ -283,6 +310,33 @@ async function loadConversations() {
 
     updateNavigationBadge(totalUnread);
 
+    const unreadConversations = conversations.filter(conversation =>
+    Number(
+        conversation.unreadCount ??
+        conversation.unread_count ??
+        0
+    ) > 0
+);
+
+unreadFilterCount.textContent = unreadConversations.length;
+unreadFilterCount.hidden = unreadConversations.length === 0;
+
+const visibleConversations =
+    activeConversationFilter === "unread"
+        ? unreadConversations
+        : conversations;
+
+if (activeConversationFilter === "unread" &&
+    visibleConversations.length === 0) {
+    showChatEmptyState(
+        conversationList,
+        "✓",
+        "You're all caught up!",
+        "You have no unread conversations."
+    );
+    return;
+}
+
     if (conversations.length === 0) {
         showChatEmptyState(
             conversationList,
@@ -294,8 +348,8 @@ async function loadConversations() {
         return;
     }
 
-    conversations.forEach(conversation => {
-        const studentId =
+visibleConversations.forEach(conversation => {
+            const studentId =
             conversation.studentId ??
             conversation.student_id;
 
@@ -362,6 +416,8 @@ async function loadConversations() {
         link.append(avatar, details);
 
         if (unreadCount > 0) {
+            link.classList.add("unread-conversation");
+
             const badge = document.createElement("span");
             badge.className = "chat-unread-badge";
             badge.textContent =
@@ -384,6 +440,13 @@ async function loadConversations() {
 // =========================
 
 function displayMessages() {
+    const previousScrollTop = messageList.scrollTop;
+
+    const shouldScrollToBottom =
+        messageList.scrollHeight -
+        messageList.scrollTop -
+        messageList.clientHeight < 100;
+
     messageList.replaceChildren();
 
     if (messages.length === 0) {
@@ -419,8 +482,11 @@ function displayMessages() {
         messageList.appendChild(row);
     });
 
-    messageList.scrollTop = messageList.scrollHeight;
-}
+        if (shouldScrollToBottom) {
+            messageList.scrollTop = messageList.scrollHeight;
+        } else {
+            messageList.scrollTop = previousScrollTop;
+        }}
 
 // =========================
 // LOAD MESSAGES
@@ -442,6 +508,54 @@ async function loadMessages() {
 // =========================
 // LOAD SELECTED CONVERSATION
 // =========================
+async function checkMeetingEligibility() {
+    acceptedSwapRequestId = null;
+    scheduleMeetingButton.disabled = true;
+
+    try {
+        let offset = 0;
+
+        do {
+            const data = await apiRequest(
+                "/requests?direction=all&status=accepted&offset=" + offset
+            );
+
+            if (!Array.isArray(data.requests)) {
+                throw new Error("Invalid request response.");
+            }
+
+            const acceptedRequest = data.requests.find(request =>
+                (
+                    Number(request.senderId) === Number(currentUser.id) &&
+                    Number(request.recipientId) === Number(userId)
+                ) ||
+                (
+                    Number(request.recipientId) === Number(currentUser.id) &&
+                    Number(request.senderId) === Number(userId)
+                )
+            );
+
+            if (acceptedRequest) {
+                acceptedSwapRequestId = acceptedRequest.id;
+                scheduleMeetingButton.disabled = false;
+                scheduleMeetingButton.title = "Schedule a skill swap meeting";
+                return;
+            }
+
+            offset = data.nextOffset;
+
+        } while (offset != null);
+
+        scheduleMeetingButton.title =
+            "An accepted swap request is required.";
+
+    } catch (error) {
+        console.error("Meeting eligibility check failed:", error);
+
+        scheduleMeetingButton.title =
+            "Meeting eligibility could not be verified.";
+    }
+}
 
 async function loadSelectedConversation() {
     if (!/^[1-9]\d*$/.test(userId)) {
@@ -465,6 +579,8 @@ async function loadSelectedConversation() {
     }
 
     conversationName.textContent = otherUser.name;
+chatProfileLink.href =
+    "user-profile.html?id=" + encodeURIComponent(userId);
 
     const avatar = createAvatar(otherUser.name, userId);
     const currentAvatar =
@@ -479,9 +595,10 @@ async function loadSelectedConversation() {
 
     chatPlaceholder.hidden = true;
     conversationContent.hidden = false;
-    conversationContent.style.display = "flex";
+conversationContent.style.display = "flex";
 
-    await loadConversations();
+await checkMeetingEligibility();
+await loadConversations();
 }
 
 // =========================
@@ -512,7 +629,15 @@ async function initializeMessages() {
     } catch (error) {
         console.error("Messages loading error:", error);
 
-        showMessageRetry(
+                if (error.status === 403) {
+            showMessageError(
+                conversationStatus,
+                "You must have an accepted swap request with this student before you can exchange messages or schedule a meeting."
+            );
+            otherUser = null;
+            return;
+        } 
+                showMessageRetry(
             conversationStatus,
             getMessageError(error, "load your messages"),
             initializeMessages
@@ -645,8 +770,9 @@ messageForm.addEventListener("submit", async function(event) {
 
 // Refresh conversation previews and unread counts every 8 seconds.
 setInterval(async function() {
-    if (!currentUser || document.hidden) return;
+if (!currentUser || document.hidden || refreshInProgress) return;
 
+refreshInProgress = true;
     try {
         await loadConversations();
 
@@ -672,7 +798,9 @@ setInterval(async function() {
                 showMessageStatus(conversationStatus, "");
             }
         );
-    }
+    } finally {
+    refreshInProgress = false;
+}
 }, 8000);
 // =========================
 // SEARCH STUDENTS
@@ -784,6 +912,142 @@ studentSearchInput.addEventListener("input", function() {
 // =========================
 // INITIALIZE
 // =========================
+
+
+conversationFilters.forEach(button => {
+    button.addEventListener("click", function() {
+        activeConversationFilter = button.dataset.filter;
+
+        conversationFilters.forEach(filter => {
+            const isActive =
+                filter.dataset.filter === activeConversationFilter;
+
+            filter.classList.toggle("active", isActive);
+            filter.setAttribute("aria-pressed", String(isActive));
+        });
+
+        renderConversations();
+    });
+});
+
+const chatMeetingDialog =
+    document.getElementById("chat-meeting-dialog");
+
+const chatMeetingForm =
+    document.getElementById("chat-meeting-form");
+
+const chatMeetingDate =
+    document.getElementById("chat-meeting-date");
+
+const chatMeetingTime =
+    document.getElementById("chat-meeting-time");
+
+const chatMeetingDetails =
+    document.getElementById("chat-meeting-details");
+
+const chatMeetingStatus =
+    document.getElementById("chat-meeting-status");
+
+const confirmChatMeeting =
+    document.getElementById("confirm-chat-meeting");
+
+const closeChatMeeting =
+    document.getElementById("close-chat-meeting");
+
+scheduleMeetingButton.addEventListener("click", function() {
+    if (!acceptedSwapRequestId) return;
+
+    chatMeetingForm.reset();
+
+    const today = new Date();
+
+    chatMeetingDate.min =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+    showMessageStatus(chatMeetingStatus, "");
+
+    chatMeetingDialog.showModal();
+});
+
+closeChatMeeting.addEventListener("click", function() {
+    chatMeetingDialog.close();
+});
+
+
+chatMeetingForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!acceptedSwapRequestId) {
+        showMessageError(
+            chatMeetingStatus,
+            "An accepted swap request is required."
+        );
+        return;
+    }
+
+    const startsAt = new Date(
+        chatMeetingDate.value + "T" + chatMeetingTime.value
+    );
+
+    const details = chatMeetingDetails.value.trim();
+
+    if (Number.isNaN(startsAt.getTime()) ||
+        startsAt.getTime() <= Date.now()) {
+        showMessageError(
+            chatMeetingStatus,
+            "Please select a future date and time."
+        );
+        return;
+    }
+
+    if (details.length > 500) {
+        showMessageError(
+            chatMeetingStatus,
+            "Meeting details cannot exceed 500 characters."
+        );
+        return;
+    }
+
+    confirmChatMeeting.disabled = true;
+    closeChatMeeting.disabled = true;
+
+    showMessageStatus(chatMeetingStatus, "Scheduling meeting...");
+
+    try {
+        await apiRequest("/meetings", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                swapRequestId: Number(acceptedSwapRequestId),
+                startsAt: startsAt.toISOString(),
+                details: details
+            })
+        });
+
+        chatMeetingDialog.close();
+
+        showMessageStatus(
+            messageStatus,
+            "Meeting scheduled successfully!"
+        );
+
+    } catch (error) {
+        console.error("Meeting scheduling failed:", error);
+
+        showMessageError(
+            chatMeetingStatus,
+            error.message || "Could not schedule the meeting."
+        );
+
+    } finally {
+        confirmChatMeeting.disabled = false;
+        closeChatMeeting.disabled = false;
+    }
+});
 
 initializeMessages();
 
