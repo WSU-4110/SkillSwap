@@ -68,7 +68,20 @@
     <script>
         const form = document.getElementById('login-form');
         const message = document.getElementById('message');
+        const reason = new URLSearchParams(window.location.search)
+    .get('reason');
 
+    const sessionMessages = {
+       expired: 'Your session has expired. Please log in again.',
+       unauthorized: 'Please log in to continue.',
+       logout: 'You have been logged out successfully.'
+};
+
+if (Object.prototype.hasOwnProperty.call(sessionMessages, reason)) {
+    message.textContent = sessionMessages[reason];
+    message.setAttribute('role', 'status');
+    message.classList.add('session-message');
+}
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
 
