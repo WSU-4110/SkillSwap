@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,32 +7,35 @@
     <title>Browse - SkillSwap</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/browse.css?v=2">
+
     <style id="global-unread-badge-style">
-.nav-buttons a[href="messages.html"] {
-    position: relative;
-}
-.global-unread-badge {
-    position: absolute;
-    top: -13px;
-    right: -17px;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: #e5242b;
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid white;
-    box-sizing: border-box;
-}
-.global-unread-badge[hidden] {
-    display: none !important;
-}
-</style>
+        .nav-buttons a[href="messages.html"] {
+            position: relative;
+        }
+
+        .global-unread-badge {
+            position: absolute;
+            top: -13px;
+            right: -17px;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #e5242b;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-sizing: border-box;
+        }
+
+        .global-unread-badge[hidden] {
+            display: none !important;
+        }
+    </style>
 </head>
 
 <body class="browse-page">
@@ -47,7 +49,7 @@
         <div class="nav-buttons">
             <a href="home.html">Home</a>
             <a href="browse.html" aria-current="page">Browse</a>
-	    <a href="rankings.html">Rankings</a>
+            <a href="rankings.html">Rankings</a>
             <a href="profile.html">My Profile</a>
             <a href="requests.html">Requests</a>
             <a href="messages.html">Messages<span id="global-message-badge" class="global-unread-badge" hidden></span></a>
@@ -63,20 +65,43 @@
         </section>
 
         <section class="profile-bio">
-            <h2>Search Students by Skill</h2>
-            <p>Find students who can teach a skill.</p>
+            <h2>Advanced Student Search</h2>
+            <p>Find students by teaching skill, major, and rating.</p>
 
-            <form id="search-form">
-                <input
-                    type="text"
-                    id="skill-search"
-                    placeholder="Enter a skill (e.g., Python)"
-                    aria-label="Search by skill"
-                    required
-                >
+            <form id="search-form" class="advanced-search-form">
 
-                <button type="submit">Search</button>
-                <button type="button" id="clear-search">Clear Filters</button>
+                <div class="search-field">
+                    <label for="skill-search">Teaching Skill</label>
+                    <input
+                        type="text"
+                        id="skill-search"
+                        placeholder="e.g., Python, Math"
+                    >
+                </div>
+
+                <div class="search-field">
+                    <label for="major-filter">Major</label>
+                    <select id="major-filter">
+                        <option value="">All Majors</option>
+                    </select>
+                </div>
+
+                <div class="search-field">
+                    <label for="rating-filter">Minimum Rating</label>
+                    <select id="rating-filter">
+                        <option value="">Any Rating</option>
+                        <option value="3">3 Stars and Above</option>
+                        <option value="4">4 Stars and Above</option>
+                        <option value="5">5 Stars</option>
+                    </select>
+                </div>
+
+                <div class="search-actions">
+                    <button type="submit">Search</button>
+                    <button type="button" id="clear-search">
+                        Clear Filters
+                    </button>
+                </div>
 
             </form>
 
@@ -94,6 +119,11 @@
             aria-labelledby="suggested-heading"
         >
             <h2 id="suggested-heading">Suggested Students</h2>
+
+            <p class="suggestions-description">
+                Discover students who can teach the skills you want to learn.
+                Recommendations are based on your learning interests and student ratings.
+            </p>
 
             <!-- NFR-5: Suggestions Loading Indicator -->
             <div
@@ -115,7 +145,7 @@
                 aria-live="polite"
             ></p>
 
-            <div id="suggested-users"></div>
+            <div id="suggested-users" class="suggested-users-grid"></div>
         </section>
 
         <section
@@ -149,7 +179,8 @@
 
     </main>
 
-<script src="js/browse.js?v=2"></script>
+    <script src="js/session-management.js"></script>
+    <script src="js/browse.js?v=2"></script>
 
     <script>
         // Log out using the existing backend session.
