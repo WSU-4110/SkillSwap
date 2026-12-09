@@ -2769,6 +2769,55 @@ button[data-action="retry"]:disabled {
     opacity: 0.65;
     cursor: not-allowed;
 }
+/* Session expiration notification */
+.session-warning {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: 90%;
+    max-width: 650px;
+    padding: 14px 18px;
+    background-color: #fff3cd;
+    color: #664d03;
+    border: 1px solid #ffda6a;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+.session-warning button {
+    background-color: #664d03;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 14px;
+    cursor: pointer;
+}
+
+.session-warning button:focus-visible {
+    outline: 3px solid #000000;
+    outline-offset: 3px;
+}
+
+.session-message {
+    padding: 10px;
+    border-radius: 5px;
+    background-color: #eef2f6;
+    color: #243447;
+    margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+    .session-warning {
+        flex-direction: column;
+        text-align: center;
+    }
+}
 
 /* FR13: Meeting Scheduling */
 
