@@ -1,3 +1,5 @@
+
+-- Run add-meetings.sql before add-reviews.sql
 USE skillswap;
 
 CREATE TABLE IF NOT EXISTS reviews (
@@ -17,6 +19,9 @@ CREATE TABLE IF NOT EXISTS reviews (
 
     UNIQUE KEY unique_meeting_review
         (meeting_id, reviewer_id),
+
+    FOREIGN KEY (meeting_id)
+        REFERENCES meetings(id),
 
     FOREIGN KEY (reviewer_id)
         REFERENCES users(id),
