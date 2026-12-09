@@ -1,0 +1,73 @@
+
+@startuml
+!pragma layout smetana
+title SkillSwap - Sprint 3 Frontend - Lana Nassar
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam classBackgroundColor #F4F8F5
+skinparam classBorderColor #006B3F
+skinparam classHeaderBackgroundColor #DCEEE3
+
+package "Frontend" {
+
+    class "requests.js" as Requests <<module>> {
+        +loadRequests(offset)
+        +createScheduleMeetingButton(request)
+        +updateRequestStatus(statusElement, newStatus)
+        +showRequestError(message)
+        +showRequestStatus(message)
+    }
+
+    class "meetings.js" as Meetings <<module>> {
+        +loadMeetings()
+        +updateMeetingCounts()
+        +displayMeetings()
+        +updateMeetingStatus(meetingId, action)
+        +formatLocalDate(date)
+        +openRescheduleDialog(meeting)
+    }
+
+    class "browse.js" as Browse <<module>> {
+        -searchVersion
+        --
+        +loadStudents(endpoint, listId, statusId, emptyMessage)
+        +rankSuggestedUsers(users)
+        +getUniqueMatchingSkills(skills)
+        +createSuggestedStudentCard(user)
+        +createStudentCard(user)
+        +loadMajorOptions()
+        +searchStudents(skill, major, minRating)
+    }
+
+    class "messages.js" as Messages <<module>> {
+        +initializeMessages()
+        +loadConversations()
+        +renderConversations()
+        +loadMessages()
+        +displayMessages()
+        +loadSelectedConversation()
+        +checkMeetingEligibility()
+        +updateNavigationBadge(totalUnread)
+        +apiRequest(url, options)
+    }
+}
+
+package "Backend API" {
+    interface "Meeting API" as MeetingAPI
+    interface "Swap Request API" as RequestAPI
+    interface "Student API" as StudentAPI
+    interface "Ranking API" as RankingAPI
+    interface "Messaging API" as MessagingAPI
+}
+
+Requests ..> RequestAPI : accepted requests
+Requests ..> MeetingAPI : schedule meetings
+Meetings ..> MeetingAPI : manage meetings
+Browse ..> StudentAPI : browse and search
+Browse ..> RankingAPI : student ratings
+Messages ..> MessagingAPI : conversations
+Messages ..> RequestAPI : meeting eligibility
+Messages ..> MeetingAPI : schedule meetings
+
+@enduml
