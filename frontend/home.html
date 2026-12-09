@@ -81,6 +81,8 @@
                 ></span>
             </a>
 
+            <a href="meetings.html">Meetings</a>
+
             <!-- Messages Notification Badge -->
             <a href="messages.html">
                 Messages
@@ -204,7 +206,7 @@
         ></p>
 
     </main>
-
+   <script src="js/session-management.js"></script>
     <script>
         "use strict";
 
@@ -252,7 +254,7 @@
                 );
 
                 if (response.status === 401) {
-                    window.location.replace("login.html");
+                    window.SkillSwapSession.redirectToLogin("unauthorized");
                     return;
                 }
 
@@ -321,7 +323,7 @@
                     throw new Error("Logout failed");
                 }
 
-                window.location.replace("login.html");
+                window.SkillSwapSession.redirectToLogin("logout");
 
             } catch (error) {
                 console.error("Logout error:", error);

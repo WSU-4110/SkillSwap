@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Meetings | SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+    <nav>
+        <a href="home.html" class="logo">
+            <img src="images/logo.png" alt="SkillSwap logo">
+            <span>SkillSwap</span>
+        </a>
+
+        <div class="nav-buttons">
+            <a href="home.html">Home</a>
+            <a href="browse.html">Browse</a>
+            <a href="profile.html">My Profile</a>
+            <a href="requests.html">Requests</a>
+            <a href="meetings.html" aria-current="page">Meetings</a>
+            <a href="messages.html">Messages</a>
+            <button type="button" id="logout-btn">Log Out</button>
+        </div>
+    </nav>
+
+    <main class="dashboard-main">
+
+        <section class="dashboard-welcome">
+            <span class="dashboard-label">SKILLSWAP MEETINGS</span>
+
+            <h1>My Meetings</h1>
+
+            <p>Manage your scheduled skill swap sessions and stay connected with other students.</p>
+        </section>
+
+        <section class="meeting-summary">
+            <div class="meeting-summary-card">
+                <h3>Upcoming</h3>
+                <span id="upcoming-count">0</span>
+            </div>
+
+            <div class="meeting-summary-card">
+                <h3>Completed</h3>
+                <span id="completed-count">0</span>
+            </div>
+
+            <div class="meeting-summary-card">
+                <h3>Cancelled</h3>
+                <span id="cancelled-count">0</span>
+            </div>
+        </section>
+
+        <section class="dashboard-actions">
+
+            <div class="dashboard-section-heading">
+                <h2>Your Meetings</h2>
+                <p>View and manage your skill swap sessions.</p>
+            </div>
+
+            <div class="meeting-filters">
+                <button type="button" data-filter="all" class="active">
+                    All Meetings
+                </button>
+
+                <button type="button" data-filter="scheduled">
+                    Scheduled
+                </button>
+
+                <button type="button" data-filter="completed">
+                    Completed
+                </button>
+
+                <button type="button" data-filter="cancelled">
+                    Cancelled
+                </button>
+            </div>
+
+            <p id="meetings-status" role="status" aria-live="polite">
+                Loading meetings...
+            </p>
+
+            <div id="meetings-list" class="meetings-list"></div>
+
+        </section>
+
+    </main>
+
+    <dialog id="reschedule-dialog" class="reschedule-dialog">
+        <form id="reschedule-form">
+
+            <h2>Reschedule Meeting</h2>
+
+            <label for="reschedule-date">New Date</label>
+            <input type="date" id="reschedule-date" required>
+
+            <label for="reschedule-time">New Time</label>
+            <input type="time" id="reschedule-time" required>
+
+            <label for="reschedule-details">Meeting Details</label>
+            <textarea id="reschedule-details"
+                      maxlength="500"
+                      rows="4"></textarea>
+
+            <p id="reschedule-status" role="status" aria-live="polite"></p>
+
+            <div class="reschedule-actions">
+                <button type="button"
+                        id="close-reschedule"
+                        class="reject-request-button">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        id="save-reschedule"
+                        class="swap-request-button">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+    </dialog>
+
+    <script src="js/meetings.js" defer></script>
+
+</body>
+</html>
