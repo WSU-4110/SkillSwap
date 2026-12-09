@@ -492,6 +492,12 @@ const searchForm =
 const skillSearch =
     document.getElementById("skill-search");
 
+const majorFilter =
+    document.getElementById("major-filter");
+
+const ratingFilter =
+    document.getElementById("rating-filter");
+
 const searchResults =
     document.getElementById("search-results");
 
@@ -504,6 +510,50 @@ const clearSearchButton =
 // Prevent old searches from replacing newer results.
 let searchVersion = 0;
 
+// Load available majors from existing students.
+async function loadMajorOptions() {
+    try {
+        const response = await fetch(
+            API_URL + "/api/users",
+            {
+                credentials: "include",
+                cache: "no-store"
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Could not load majors.");
+        }
+
+        const data = await response.json();
+
+        const majors = [...new Set(
+            data.users
+                .map(user => (user.major || "").trim())
+                .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b));
+
+        majors.forEach(function(major) {
+            const option = document.createElement("option");
+            option.value = major;
+            option.textContent = major;
+            majorFilter.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Major loading error:", error);
+        majorFilter.options[0].textContent = "Majors unavailable";
+        majorFilter.disabled = true;
+    }
+}
+
+loadMajorOptions();
+
 // =========================
 // CLEAR SEARCH BUTTON
 // =========================
@@ -513,6 +563,8 @@ if (clearSearchButton) {
         searchVersion++;
 
         skillSearch.value = "";
+        majorFilter.value = "";
+        ratingFilter.value = "";
         searchResults.replaceChildren();
         showBrowseStatus(searchStatus, "");
 
@@ -524,27 +576,22 @@ if (clearSearchButton) {
 // SEARCH API
 // =========================
 
-async function searchStudents(skill) {
+async function searchStudents(skill, major, minRating) {
     const currentSearch = ++searchVersion;
 
     searchResults.replaceChildren();
-
-    showBrowseStatus(
-        searchStatus,
-        "Searching students..."
-    );
+    showBrowseStatus(searchStatus, "Searching students...");
 
     try {
-        const response = await fetch(
-            API_URL + "/api/users/search?skill=" +
-            encodeURIComponent(skill),
-            {
-                credentials: "include",
-                cache: "no-store"
-            }
-        );
+        const endpoint = skill
+            ? "/api/users/search?skill=" + encodeURIComponent(skill)
+            : "/api/users";
 
-        // Ignore outdated search results.
+        const response = await fetch(API_URL + endpoint, {
+            credentials: "include",
+            cache: "no-store"
+        });
+
         if (currentSearch !== searchVersion) return;
 
         if (response.status === 401) {
@@ -553,9 +600,7 @@ async function searchStudents(skill) {
         }
 
         if (!response.ok) {
-            throw new Error(
-                "Search request failed: " + response.status
-            );
+            throw new Error("Search request failed.");
         }
 
         const data = await response.json();
@@ -566,47 +611,163 @@ async function searchStudents(skill) {
             throw new Error("Unexpected search response.");
         }
 
-        if (data.users.length === 0) {
+        let users = data.users;
+
+        // Filter students by major.
+        if (major) {
+            users = users.filter(user =>
+                (user.major || "").trim().toLowerCase() ===
+                major.toLowerCase()
+            );
+        }
+
+        // Retrieve ratings from the ranking API.
+        try {
+            const ratingResponse = await fetch(
+                API_URL + "/api/rankings",
+                {
+                    credentials: "include",
+                    cache: "no-store"
+                }
+            );
+
+            if (currentSearch !== searchVersion) return;
+
+            if (ratingResponse.status === 401) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            if (!ratingResponse.ok) {
+                throw new Error("Ratings unavailable.");
+            }
+
+            const ratingData = await ratingResponse.json();
+
+            if (!ratingData || !Array.isArray(ratingData.rankings)) {
+    throw new Error("Unexpected ranking response.");
+}
+
+const ratings = new Map();
+
+for (const user of ratingData.rankings) {
+    if (!user || typeof user !== "object") continue;
+
+    const id = Number(user.id);
+    const rating = Number(user.averageRating);
+    const reviews = Number(user.totalReviews);
+
+    if (
+        !Number.isSafeInteger(id) ||
+        id <= 0 ||
+        user.averageRating == null ||
+        !Number.isFinite(rating) ||
+        rating < 0 ||
+        rating > 5 ||
+        !Number.isSafeInteger(reviews) ||
+        reviews <= 0
+    ) {
+        continue;
+    }
+
+    ratings.set(String(id), {
+        averageRating: rating,
+        totalReviews: reviews
+    });
+}
+
+            users = users.map(user => {
+                const rating = ratings.get(String(user.id));
+
+                return {
+                    ...user,
+                    averageRating: rating
+                        ? Number(rating.averageRating) : 0,
+                    totalReviews: rating
+                        ? Number(rating.totalReviews) : 0
+                };
+            });
+
+        } catch (error) {
+            if (currentSearch !== searchVersion) return;
+
+            if (minRating) {
+                showBrowseError(
+                    searchStatus,
+                    "Ratings are unavailable. Please try again or remove the rating filter."
+                );
+                return;
+            }
+
+            users = users.map(user => ({
+                ...user,
+                ratingUnavailable: true
+            }));
+        }
+
+        if (currentSearch !== searchVersion) return;
+
+        // Filter students by minimum rating.
+        if (minRating) {
+            users = users.filter(user =>
+                user.totalReviews > 0 &&
+                user.averageRating >= Number(minRating)
+            );
+        }
+
+        if (users.length === 0) {
             showEmptyState(
                 searchResults,
                 "No students found",
-                "We couldn't find anyone matching \"" +
-                skill +
-                "\". Try searching for a different skill!"
+                "Try changing or removing some of your filters."
             );
 
-            showBrowseStatus(searchStatus, "");
+            showBrowseStatus(searchStatus, "0 students found.");
             return;
         }
 
-        data.users.forEach(function (user) {
-            searchResults.appendChild(
-                createStudentCard(user)
-            );
+        users.forEach(function(user) {
+            const card = createStudentCard(user);
+
+            const rating = document.createElement("p");
+            rating.className = "search-student-rating";
+
+            if (user.ratingUnavailable) {
+                rating.textContent = "Rating unavailable";
+            } else if (user.totalReviews > 0) {
+                rating.textContent =
+                    "★ " + user.averageRating.toFixed(1) +
+                    "/5 (" + user.totalReviews +
+                    (user.totalReviews === 1 ? " review)" : " reviews)");
+            } else {
+                rating.textContent = "Not rated yet";
+            }
+
+            card.insertBefore(rating, card.lastElementChild);
+            searchResults.appendChild(card);
         });
 
         showBrowseStatus(
             searchStatus,
-            data.users.length + " student(s) found."
+            users.length +
+            (users.length === 1 ? " student found." : " students found.")
         );
 
     } catch (error) {
         if (currentSearch !== searchVersion) return;
 
         console.error("Student search error:", error);
-
         searchResults.replaceChildren();
 
         showRetryButton(
             searchStatus,
             getBrowseErrorMessage(error, "search students"),
-            function () {
-                searchStudents(skill);
+            function() {
+                searchStudents(skill, major, minRating);
             }
         );
     }
 }
-
 // =========================
 // SEARCH FORM
 // =========================
@@ -616,15 +777,9 @@ if (searchForm) {
         event.preventDefault();
 
         const skill = skillSearch.value.trim();
+        const major = majorFilter.value;
+        const minRating = ratingFilter.value;
 
-        if (!skill) {
-            showBrowseError(
-                searchStatus,
-                "Please enter a skill before searching."
-            );
-            return;
-        }
-
-        searchStudents(skill);
+        searchStudents(skill, major, minRating);
     });
 }

@@ -61,22 +61,45 @@
         </section>
 
         <section class="profile-bio">
-            <h2>Search Students by Skill</h2>
-            <p>Find students who can teach a skill.</p>
+<h2>Advanced Student Search</h2>
+<p>Find students by teaching skill, major, and rating.</p>
 
-            <form id="search-form">
-                <input
-                    type="text"
-                    id="skill-search"
-                    placeholder="Enter a skill (e.g., Python)"
-                    aria-label="Search by skill"
-                    required
-                >
+<form id="search-form" class="advanced-search-form">
 
-                <button type="submit">Search</button>
-                <button type="button" id="clear-search">Clear Filters</button>
+    <div class="search-field">
+        <label for="skill-search">Teaching Skill</label>
+        <input
+            type="text"
+            id="skill-search"
+            placeholder="e.g., Python, Math"
+        >
+    </div>
 
-            </form>
+    <div class="search-field">
+        <label for="major-filter">Major</label>
+        <select id="major-filter">
+            <option value="">All Majors</option>
+        </select>
+    </div>
+
+    <div class="search-field">
+        <label for="rating-filter">Minimum Rating</label>
+        <select id="rating-filter">
+            <option value="">Any Rating</option>
+            <option value="3">3 Stars and Above</option>
+            <option value="4">4 Stars and Above</option>
+            <option value="5">5 Stars</option>
+        </select>
+    </div>
+
+    <div class="search-actions">
+        <button type="submit">Search</button>
+        <button type="button" id="clear-search">
+            Clear Filters
+        </button>
+    </div>
+
+</form>
 
             <p
                 id="search-status"
