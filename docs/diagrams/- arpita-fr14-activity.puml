@@ -1,0 +1,86 @@
+@startuml
+title SkillSwap - FR14 Rating and Review Submission
+caption Arpita Sunnha - Sprint 3
+
+skinparam shadowing false
+skinparam activityBackgroundColor #E7F1F0
+skinparam activityBorderColor #006B3F
+skinparam activityDiamondBackgroundColor #FFF4CC
+skinparam activityDiamondBorderColor #006B3F
+skinparam ArrowColor #006B3F
+
+start
+
+:Open another student's profile;
+:Verify signed-in user and load meetings;
+
+if (Profile and session valid?) then (Yes)
+else (No)
+    :Show error or redirect to login;
+    stop
+endif
+
+if (Viewing own profile?) then (Yes)
+    :Display self-review restriction;
+    stop
+else (No)
+endif
+
+:Filter completed meetings\nbetween both students;
+
+if (Completed meeting available?) then (Yes)
+    :Display review form;
+else (No)
+    :Display no completed meetings message;
+    stop
+endif
+
+:Select completed meeting;
+:Select star rating;
+:Enter review comment;
+:Click Submit Review;
+
+if (Already submitting?) then (Yes)
+    :Ignore duplicate submission;
+    stop
+else (No)
+endif
+
+if (Meeting selected?) then (Yes)
+else (No)
+    :Display meeting selection error;
+    stop
+endif
+
+if (Rating between 1 and 5?) then (Yes)
+else (No)
+    :Display invalid rating error;
+    stop
+endif
+
+if (Nonblank comment within 1000 characters?) then (Yes)
+else (No)
+    :Display invalid comment error;
+    stop
+endif
+
+:Disable form controls;
+:Send POST request to /api/reviews;
+
+if (Response is 401?) then (Yes)
+    :Redirect to login;
+elseif (Response is 409?) then (Yes)
+    :Remove already reviewed meeting;
+    :Display duplicate review error;
+elseif (Request successful?) then (Yes)
+    :Remove reviewed meeting;
+    :Reset form and star rating;
+    :Display success message;
+else (No)
+    :Display submission error;
+endif
+
+:Restore form controls\naccording to meeting availability;
+
+stop
+@enduml
