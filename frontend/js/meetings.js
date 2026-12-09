@@ -23,7 +23,7 @@ async function loadMeetings() {
         });
 
         if (response.status === 401) {
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
             return;
         }
 
@@ -227,7 +227,7 @@ async function updateMeetingStatus(meetingId, action) {
         );
 
         if (response.status === 401) {
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
             return;
         }
 
@@ -351,7 +351,7 @@ rescheduleForm.addEventListener("submit", async event => {
         );
 
         if (response.status === 401) {
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
             return;
         }
 
@@ -409,7 +409,7 @@ document.getElementById("logout-btn")
                 throw new Error("Logout failed.");
             }
 
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
 
         } catch (error) {
             alert("Could not log out. Please try again.");

@@ -273,7 +273,21 @@ app.post('/api/login', async (req, res) => {
 
 
 app.get('/api/session', requireLogin, (req, res) => {
-  res.json({ userId: req.session.userId, absoluteExpiresAt: req.session.startedAt + 8 * 60 * 60 * 1000 });
+  const absoluteExpiresAt =
+    req.session.startedAt + 8 * 60 * 60 * 1000;
+
+  const idleExpiresAt =
+    Date.now() + req.session.cookie.originalMaxAge;
+
+  const effectiveExpiresAt =
+    Math.min(absoluteExpiresAt, idleExpiresAt);
+
+  res.json({
+    userId: req.session.userId,
+    absoluteExpiresAt,
+    idleExpiresAt,
+    effectiveExpiresAt
+  });
 });
 
 // Logout

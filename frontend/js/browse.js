@@ -405,7 +405,7 @@ async function loadStudents(endpoint, listId, statusId, emptyMessage) {
         );
 
         if (response.status === 401) {
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
             return;
         }
 
@@ -554,7 +554,7 @@ async function loadMajorOptions() {
         );
 
         if (response.status === 401) {
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
             return;
         }
 
@@ -627,7 +627,7 @@ async function searchStudents(skill, major, minRating) {
         if (currentSearch !== searchVersion) return;
 
         if (response.status === 401) {
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
             return;
         }
 
@@ -666,7 +666,7 @@ async function searchStudents(skill, major, minRating) {
             if (currentSearch !== searchVersion) return;
 
             if (ratingResponse.status === 401) {
-                window.location.replace("login.html");
+                if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
                 return;
             }
 

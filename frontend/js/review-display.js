@@ -223,7 +223,7 @@
             });
 
             if (response.status === 401) {
-                window.location.href = "login.html";
+                if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.href = "login.html"; }
                 return;
             }
 

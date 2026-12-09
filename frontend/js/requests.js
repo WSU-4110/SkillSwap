@@ -191,7 +191,7 @@ async function loadRequests(offset = 0) {
         );
 
         if (response.status === 401) {
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
             return;
         }
 
@@ -305,7 +305,7 @@ async function loadRequests(offset = 0) {
                                 );
 
                                 if (result.status === 401) {
-                                    window.location.replace("login.html");
+                                    if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
                                     return;
                                 }
 
@@ -377,7 +377,7 @@ async function loadRequests(offset = 0) {
                                 );
 
                                 if (response.status === 401) {
-                                    window.location.replace("login.html");
+                                    if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
                                     return;
                                 }
 
@@ -569,7 +569,7 @@ document.getElementById("close-meeting-dialog")
         });
 
         if (response.status === 401) {
-            window.location.replace("login.html");
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
             return;
         }
 

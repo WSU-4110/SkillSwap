@@ -87,7 +87,7 @@ async function loadReviewMeetings() {
         const profileResponse = await fetch(`${reviewApi}/profile`, options);
 
         if (profileResponse.status === 401) {
-            window.location.href = "login.html";
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.href = "login.html"; }
             return;
         }
 
@@ -115,7 +115,7 @@ async function loadReviewMeetings() {
         const response = await fetch(`${reviewApi}/meetings`, options);
 
         if (response.status === 401) {
-            window.location.href = "login.html";
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.href = "login.html"; }
             return;
         }
 
@@ -135,7 +135,7 @@ async function loadReviewMeetings() {
         );
 
         if (reviewedResponse.status === 401) {
-            window.location.href = "login.html";
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.href = "login.html"; }
             return;
         }
 
@@ -251,7 +251,7 @@ reviewForm.addEventListener("submit", async function (event) {
         });
 
         if (response.status === 401) {
-            window.location.href = "login.html";
+            if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.href = "login.html"; }
             return;
         }
 

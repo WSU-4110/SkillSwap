@@ -51,7 +51,7 @@ function showProfileMessage(element, message, isError = false) {
 
 async function readApiResponse(response, action) {
     if (response.status === 401) {
-        window.location.replace("login.html");
+        if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
         throw new Error("Please log in again.");
     }
 

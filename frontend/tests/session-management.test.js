@@ -90,4 +90,94 @@ describe("Session Management UI", () => {
         expect(document.getElementById("session-warning"))
             .toBeNull();
     });
+
+    test("warns five minutes before the idle timeout", async () => {
+        const now = Date.now();
+
+        originalFetch.mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                absoluteExpiresAt: now + 28800000,
+                idleExpiresAt: now + 3600000,
+                effectiveExpiresAt: now + 3600000
+            })
+        });
+
+        await window.SkillSwapSession.checkSession();
+
+        jest.advanceTimersByTime(3299999);
+        expect(document.getElementById("session-warning")).toBeNull();
+
+        jest.advanceTimersByTime(1);
+        expect(document.getElementById("session-warning")).not.toBeNull();
+    });
+
+    test("uses the absolute deadline when it comes first", async () => {
+        const now = Date.now();
+
+        originalFetch.mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                absoluteExpiresAt: now + 600000,
+                idleExpiresAt: now + 3600000,
+                effectiveExpiresAt: now + 600000
+            })
+        });
+
+        await window.SkillSwapSession.checkSession();
+
+        jest.advanceTimersByTime(300000);
+        expect(document.getElementById("session-warning")).not.toBeNull();
+    });
+
+    test("updates the warning timer after API activity", async () => {
+        const now = Date.now();
+
+        originalFetch.mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                absoluteExpiresAt: now + 28800000,
+                effectiveExpiresAt: now + 600000
+            })
+        });
+
+        await window.SkillSwapSession.checkSession();
+
+        jest.advanceTimersByTime(300000);
+        expect(document.getElementById("session-warning")).not.toBeNull();
+
+        originalFetch.mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                absoluteExpiresAt: now + 28800000,
+                effectiveExpiresAt: Date.now() + 3600000
+            })
+        });
+
+        await window.fetch("http://localhost:3000/api/profile");
+
+        expect(document.getElementById("session-warning")).toBeNull();
+
+        jest.advanceTimersByTime(3300000);
+        expect(document.getElementById("session-warning")).not.toBeNull();
+    });
+
+    test("marks unauthorized API redirects as in progress", async () => {
+        originalFetch.mockResolvedValue({
+            ok: false,
+            status: 401
+        });
+
+        await window.fetch(
+            "http://localhost:3000/api/messages"
+        );
+
+        expect(
+            window.SkillSwapSession.isRedirecting()
+        ).toBe(true);
+    });
 });

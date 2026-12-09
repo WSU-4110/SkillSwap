@@ -57,6 +57,10 @@
     function scheduleExpiration(expiresAt) {
         clearTimers();
 
+        if (expiresAt - Date.now() > WARNING_TIME) {
+            document.getElementById("session-warning")?.remove();
+        }
+
         if (!Number.isFinite(expiresAt)) {
             return;
         }
@@ -106,7 +110,10 @@
 
             const session = await response.json();
 
-            scheduleExpiration(session.absoluteExpiresAt);
+            scheduleExpiration(
+                session.effectiveExpiresAt ??
+                session.absoluteExpiresAt
+            );
 
         } catch (error) {
             console.error("Session check failed:", error);
@@ -129,6 +136,8 @@
 
         if (isSkillSwapAPI && response.status === 401) {
             redirectToLogin("unauthorized");
+        } else if (isSkillSwapAPI && response.ok && !redirecting) {
+            await checkSession();
         }
 
         return response;
@@ -147,6 +156,7 @@
 
     window.SkillSwapSession = {
         checkSession,
+        isRedirecting: () => redirecting,
         redirectToLogin,
         clearTimers
     };

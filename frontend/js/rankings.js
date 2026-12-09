@@ -165,7 +165,7 @@
             });
 
             if (response.status === 401) {
-                window.location.replace("login.html");
+                if (!window.SkillSwapSession?.isRedirecting?.()) { window.location.replace("login.html"); }
                 return;
             }
 
