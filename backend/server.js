@@ -30,6 +30,7 @@ app.use(express.json());
 app.use(session({
   name: 'skillswap.sid',
   secret: process.env.SESSION_SECRET,
+  rolling: true,
   resave: false,
   saveUninitialized: false,
   cookie: {
@@ -40,6 +41,8 @@ app.use(session({
   }
 }));
 
+
+app.use('/api', require('./middleware/check-session'));
 
 // =========================
 // PROFILE IMAGE SETUP
@@ -134,6 +137,7 @@ app.post('/api/register', async (req, res) => {
         });
       }
 
+      req.session.startedAt = Date.now();
       req.session.userId = result.insertId;
 
       req.session.save(error => {
@@ -210,7 +214,7 @@ app.post('/api/login', async (req, res) => {
 
   try {
     const [users] = await db.execute(
-      'SELECT id, name, email, password_hash FROM users WHERE email = ?',
+      'SELECT id, name, email, password_hash, is_suspended, session_version FROM users WHERE email = ?',
       [cleanEmail]
     );
 
@@ -225,6 +229,9 @@ app.post('/api/login', async (req, res) => {
       });
     }
 
+    if (user.is_suspended) {
+      return res.status(403).json({ message: 'This account is suspended.' });
+    }
     req.session.regenerate(error => {
       if (error) {
         return res.status(500).json({
@@ -232,7 +239,9 @@ app.post('/api/login', async (req, res) => {
         });
       }
 
+      req.session.startedAt = Date.now();
       req.session.userId = user.id;
+      req.session.version = user.session_version;
 
       req.session.save(error => {
         if (error) {
@@ -262,6 +271,10 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
+
+app.get('/api/session', requireLogin, (req, res) => {
+  res.json({ userId: req.session.userId, absoluteExpiresAt: req.session.startedAt + 8 * 60 * 60 * 1000 });
+});
 
 // Logout
 app.post('/api/logout', requireLogin, (req, res) => {
@@ -621,12 +634,20 @@ app.use('/api/messages', require('./routes/send-message'));
 app.use('/api/conversations', require('./routes/conversation-history'));
 app.use('/api/meetings', requireLogin, require('./routes/meetings'));
 app.use('/api/reports', requireLogin, require('./routes/user-reports'));
+app.use('/api/admin', requireLogin, require('./routes/admin'));
 // FR14 - Submit Rating and Review API
 app.use('/api/reviews', require('./routes/submit-review'));
 // User Ranking API
 app.use('/api/rankings', require('./routes/user-ranking'));
 // FR15 - View Ratings and Reviews API
 app.use('/api/reviews', require('./routes/view-reviews'));
+app.use('/api', (error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const status = error.status >= 400 && error.status < 500 ? error.status : 500;
+  if (status === 500) console.error('API request failed:', error.code || error.name);
+  res.status(status).json({ message: status === 500 ? 'Unable to complete request.' : 'Invalid request.' });
+});
+
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });
