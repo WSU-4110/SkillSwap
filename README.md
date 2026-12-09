@@ -45,6 +45,15 @@ See the README files in the backend and database folders for setup instructions.
 4. Have a teammate review the pull request before merging.
 5. Record the contribution in the team’s tracking spreadsheet.
 6. Keep the merged branch for contribution tracking.
+## Meeting and Review Migration Order
+
+Run the database migrations in this order:
+
+1. database/add-meetings.sql
+2. database/add-reviews.sql
+
+The meetings table must exist before creating the
+reviews table because meeting_id is a foreign key.
 
 ## Third-Party Dependencies and Licenses
 

@@ -2841,3 +2841,249 @@ button[data-action="retry"]:disabled {
     font-size: 14px;
     margin: 0;
 }
+
+/* Suggested Students - Sprint 3 */
+
+.suggestions-description {
+    color: #64748b;
+    margin: 8px 0 20px;
+    line-height: 1.6;
+}
+
+.suggested-users-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.suggested-student-card {
+    background: #ffffff;
+    border: 1px solid #e2e8e0;
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.suggested-student-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 107, 63, 0.1);
+}
+
+.suggested-student-card h3 {
+    color: #006b3f;
+    margin: 0;
+}
+
+.suggested-student-major {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.match-count {
+    align-self: flex-start;
+    background: #e8f5ec;
+    color: #006b3f;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.matching-skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.matching-skill-tag {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.suggested-student-rating {
+    color: #475569;
+    font-size: 14px;
+}
+
+.suggested-rating-star {
+    color: #d4a017;
+}
+
+.suggested-profile-link {
+    display: block;
+    text-align: center;
+    background: #006b3f;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: auto;
+}
+
+.suggested-profile-link:hover {
+    background: #005530;
+}
+
+.suggested-users-grid > .skills-box {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+    .suggested-users-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Advanced Student Search */
+
+.advanced-search-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.advanced-search-form .search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.advanced-search-form label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.advanced-search-form input,
+.advanced-search-form select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #ffffff;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.advanced-search-form input:focus,
+.advanced-search-form select:focus {
+    outline: 2px solid #006b3f;
+    outline-offset: 2px;
+}
+
+.advanced-search-form .search-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.advanced-search-form button {
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.advanced-search-form button[type="submit"] {
+    background-color: #006b3f;
+    color: #ffcc33;
+    border: 1px solid #006b3f;
+}
+
+.advanced-search-form #clear-search {
+    background-color: #ffffff;
+    color: #006b3f;
+    border: 1px solid #006b3f;
+}
+
+.search-student-rating {
+    color: #926b12;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+@media (max-width: 700px) {
+    .advanced-search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .advanced-search-form .search-actions button {
+        flex: 1;
+    }
+}
+
+.browse-page #search-form.advanced-search-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 18px;
+    width: 100%;
+}
+
+.browse-page #search-form .search-field {
+    width: 100%;
+    min-width: 0;
+}
+
+.browse-page #search-form .search-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+}
+
+@media (max-width: 700px) {
+    .browse-page #search-form.advanced-search-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Advanced search result cards */
+
+.browse-page #search-results article.skills-box {
+    background: #ffffff;
+    border: 1px solid #dce5e1;
+    border-top: 4px solid #00574d;
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 16px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+}
+
+.browse-page #search-results article h3 {
+    color: #00574d;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.browse-page #search-results article p {
+    margin-bottom: 12px;
+}
+
+.browse-page #search-results article a {
+    display: inline-block;
+    background-color: #ffcc33;
+    color: #00574d;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.browse-page #search-results article a:hover {
+    background-color: #f0bc20;
+}

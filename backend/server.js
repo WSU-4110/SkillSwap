@@ -620,6 +620,8 @@ app.use('/api/messages', require('./routes/send-message'));
 // FR09 - Conversation History API
 app.use('/api/conversations', require('./routes/conversation-history'));
 app.use('/api/meetings', requireLogin, require('./routes/meetings'));
+// FR14 - Submit Rating and Review API
+app.use('/api/reviews', require('./routes/submit-review'));
 // User Ranking API
 app.use('/api/rankings', require('./routes/user-ranking'));
 // FR15 - View Ratings and Reviews API
