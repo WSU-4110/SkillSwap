@@ -648,7 +648,10 @@ app.use('/api', (error, req, res, next) => {
   res.status(status).json({ message: status === 500 ? 'Unable to complete request.' : 'Invalid request.' });
 });
 
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Server running at http://localhost:${port}`);
+  });
+}
 
+module.exports = app;
