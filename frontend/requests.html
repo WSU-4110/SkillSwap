@@ -95,6 +95,45 @@
     </main>
 
     <script src="js/session-management.js"></script>
+    <!-- FR13: Meeting Scheduling Form -->
+<dialog id="meeting-dialog" class="meeting-dialog">
+    <form id="meeting-form">
+
+        <h2>Schedule a Meeting</h2>
+        <p id="meeting-student"></p>
+
+        <label for="meeting-date">Meeting Date</label>
+        <input type="date" id="meeting-date" required>
+
+        <label for="meeting-time">Meeting Time</label>
+        <input type="time" id="meeting-time" required>
+
+        <label for="meeting-details">Meeting Details (Optional)</label>
+        <textarea
+            id="meeting-details"
+            maxlength="500"
+            rows="4"
+            placeholder="Enter a location, meeting link, or additional details."
+        ></textarea>
+
+        <p id="meeting-status" role="status" aria-live="polite"></p>
+
+        <div class="meeting-actions">
+            <button type="button" id="close-meeting-dialog"
+                class="reject-request-button">
+                Cancel
+            </button>
+
+            <button type="submit" id="schedule-meeting-btn"
+                class="swap-request-button">
+                Schedule Meeting
+            </button>
+        </div>
+
+    </form>
+</dialog>
+
+
     <script src="js/requests.js" defer></script>
 
 <script>

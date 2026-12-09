@@ -31,6 +31,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run FR14 Rating and Review tests
+        run: npx jest tests/review-validation.test.js tests/submit-review.test.js --runInBand
+      - name: Run FR08 Suggested Users tests
+        run: npx jest tests/suggested-users.test.js --runInBand
+
       - name: Unit tests
         run: npm test -- --verbose
 
