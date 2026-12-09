@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Profile - SkillSwap</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/review-submission.css">
 <style id="global-unread-badge-style">
 .nav-buttons a[href="messages.html"] {
     position: relative;
@@ -113,11 +114,79 @@
                     <ul id="user-learn-skills"></ul>
                 </section>
             </div>
+            <!-- FR14: Rating and Review Submission -->
+            <section class="review-section" id="review-section">
+                <h2>Leave a Review</h2>
+
+                <p>
+                    Share your experience after a completed skill swap meeting.
+                </p>
+
+                <p
+                    id="review-availability"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Checking completed meetings...
+                </p>
+
+                <form id="review-form" hidden>
+                    <label for="review-meeting">Completed Meeting</label>
+
+                    <select id="review-meeting" required>
+                        <option value="">Select a meeting</option>
+                    </select>
+
+                    <fieldset class="rating-fieldset">
+                        <legend>Your Rating</legend>
+
+                        <div class="star-rating" id="star-rating">
+                            <button type="button" data-rating="1" aria-label="1 star" aria-pressed="false">&#9733;</button>
+
+                            <button type="button" data-rating="2" aria-label="2 stars" aria-pressed="false">&#9733;</button>
+
+                            <button type="button" data-rating="3" aria-label="3 stars" aria-pressed="false">&#9733;</button>
+
+                            <button type="button" data-rating="4" aria-label="4 stars" aria-pressed="false">&#9733;</button>
+
+                            <button type="button" data-rating="5" aria-label="5 stars" aria-pressed="false">&#9733;</button>
+                        </div>
+
+                        <p id="rating-description" aria-live="polite">
+                            No rating selected
+                        </p>
+                    </fieldset>
+
+                    <label for="review-comment">Your Review</label>
+
+                    <textarea
+                        id="review-comment"
+                        rows="5"
+                        maxlength="1000"
+			aria-describedby="review-character-count"
+                        placeholder="Describe your skill swap experience..."
+                        required
+                    ></textarea>
+
+                    <p id="review-character-count">0 / 1000</p>
+
+                    <button type="submit" id="submit-review-button">
+                        Submit Review
+                    </button>
+
+                    <p
+                        id="review-status"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+                </form>
+            </section>
         </div>
     </main>
 
     <script src="js/session-management.js"></script>
     <script src="js/user-profile.js"></script>
+    <script src="js/review-submission.js"></script>
     <script src="js/message-notifications.js"></script>
 <script>
 document.getElementById("logout-btn").addEventListener("click", async () => {
