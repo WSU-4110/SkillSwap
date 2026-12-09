@@ -71,8 +71,12 @@ describe('Sprint 3 HTTP API with MySQL', { concurrency: false }, () => {
     assert.equal((await call('POST', '/meetings', null, body)).status, 401);
     assert.equal((await call('POST', '/meetings', outsider.cookie, body)).status, 404);
     assert.equal((await call('POST', '/meetings', student.cookie, { ...body, startsAt: 'invalid' })).status, 400);
-    const res = await call('POST', '/meetings', student.cookie, body);
-    assert.equal(res.status, 201);
+    const attempts = await Promise.all([
+      call('POST', '/meetings', student.cookie, body),
+      call('POST', '/meetings', partner.cookie, body)
+    ]);
+    assert.deepEqual(attempts.map(r => r.status).sort(), [201, 409]);
+    const res = attempts.find(r => r.status === 201);
     const { meetingId } = await res.json();
     const route = '/meetings/' + meetingId;
     const list = await (await call('GET', '/meetings', partner.cookie)).json();
@@ -80,6 +84,17 @@ describe('Sprint 3 HTTP API with MySQL', { concurrency: false }, () => {
     assert.equal(list.meetings[0].details, 'Library');
     assert.deepEqual((await (await call('GET', '/meetings', outsider.cookie)).json()).meetings, []);
     assert.equal((await call('PATCH', route, outsider.cookie, body)).status, 404);
+    assert.equal((await call('PATCH', route + '/cancel', outsider.cookie)).status, 404);
+    const [otherSwap] = await setup.execute(
+      "INSERT INTO swap_requests(sender_id,recipient_id,status) VALUES(?,?,'accepted')",
+      [outsider.id, partner.id]
+    );
+    const sharedPartner = { ...body, swapRequestId: otherSwap.insertId };
+    assert.equal((await call('POST', '/meetings', outsider.cookie, sharedPartner)).status, 409);
+    const later = new Date(Date.now() + 172800000).toISOString();
+    const other = await call('POST', '/meetings', outsider.cookie, { ...sharedPartner, startsAt: later });
+    assert.equal(other.status, 201);
+    assert.equal((await call('PATCH', route, student.cookie, { startsAt: later })).status, 409);
     assert.equal((await call('PATCH', route, partner.cookie, { startsAt, details: 'Lab' })).status, 204);
     assert.equal((await call('PATCH', route + '/complete', student.cookie)).status, 404);
     await setup.execute('UPDATE meetings SET starts_at=UTC_TIMESTAMP() - INTERVAL 1 HOUR WHERE id=?', [meetingId]);
