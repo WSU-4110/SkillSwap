@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Profile - SkillSwap</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/report-user.css">
 <style id="global-unread-badge-style">
 .nav-buttons a[href="messages.html"] {
     position: relative;
@@ -97,6 +98,40 @@
 
             </section>
 
+            <button type="button" id="report-user-button" hidden>
+    Report User
+</button>
+
+<p id="report-result" role="status" aria-live="polite"></p>
+
+<dialog id="report-dialog" aria-labelledby="report-title">
+    <h2 id="report-title">Report User</h2>
+
+    <form id="report-form">
+        <label for="report-reason">Reason for reporting</label>
+
+        <textarea
+            id="report-reason"
+            maxlength="500"
+            aria-describedby="report-character-count"
+            placeholder="Describe the reason for your report..."
+            required
+        ></textarea>
+
+        <p id="report-character-count">0 / 500</p>
+        <p id="report-status" role="status" aria-live="polite"></p>
+
+        <div class="report-actions">
+            <button type="button" id="cancel-report-button">
+                Cancel
+            </button>
+            <button type="submit" id="submit-report-button">
+                Submit Report
+            </button>
+        </div>
+    </form>
+</dialog>
+
             <section class="profile-bio">
                 <h2>About</h2>
                 <p id="user-bio"></p>
@@ -117,6 +152,7 @@
     </main>
 
     <script src="js/user-profile.js"></script>
+    <script src="js/report-user.js"></script>
     <script src="js/message-notifications.js"></script>
 <script>
 document.getElementById("logout-btn").addEventListener("click", async () => {

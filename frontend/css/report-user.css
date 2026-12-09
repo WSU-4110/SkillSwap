@@ -1,0 +1,116 @@
+/* Report User interface */
+#report-user-button {
+    background: transparent;
+    color: #b42318;
+    border: 1px solid #b42318;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#report-user-button[hidden] {
+    display: none;
+}
+
+#report-user-button:hover {
+    background: #fff1f0;
+}
+
+#report-dialog {
+    width: 90%;
+    max-width: 480px;
+    padding: 24px;
+    border: none;
+    border-radius: 12px;
+    box-sizing: border-box;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+#report-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+#report-dialog h2 {
+    color: #00594c;
+    margin-top: 0;
+}
+
+#report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#report-reason {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    border: 1px solid #777;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font: inherit;
+    resize: vertical;
+}
+
+#report-character-count {
+    text-align: right;
+    font-size: 13px;
+    color: #555;
+    margin: 0;
+}
+
+.report-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+#submit-report-button,
+#cancel-report-button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#submit-report-button {
+    background: #b42318;
+    color: white;
+}
+
+#cancel-report-button {
+    background: #eeeeee;
+    color: #333;
+}
+
+#report-dialog button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#report-dialog :focus-visible,
+#report-user-button:focus-visible {
+    outline: 2px solid #00594c;
+    outline-offset: 3px;
+}
+
+#report-status.report-error {
+    color: #b42318;
+}
+
+#report-result {
+    color: #176b36;
+    font-weight: 500;
+}
+
+@media (max-width: 600px) {
+    #report-dialog {
+        padding: 18px;
+    }
+
+    .report-actions {
+        flex-direction: column;
+    }
+}
