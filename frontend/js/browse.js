@@ -38,34 +38,66 @@ function getBrowseErrorMessage(error, action) {
 
 function createStudentCard(user) {
     const card = document.createElement("article");
-    card.className = "skills-box";
-    card.style.marginBottom = "20px";
+    card.className = "student-card";
+
+    const name = String(user.name || "").trim() || "Unknown student";
+
+    const header = document.createElement("div");
+    header.className = "student-card-header";
+
+    const avatar = document.createElement("div");
+    avatar.className = "student-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = name.split(/\s+/)
+        .slice(0, 2)
+        .map(word => word.charAt(0).toUpperCase())
+        .join("");
+
+    const info = document.createElement("div");
+    info.className = "student-info";
 
     const heading = document.createElement("h3");
-    heading.textContent = user.name || "Unknown student";
+    heading.textContent = name;
 
     const major = document.createElement("p");
-    major.textContent = user.major || "Major not provided.";
+    major.className = "student-major";
+    major.textContent = user.major || "Major not provided";
 
-    card.append(heading, major);
+    info.append(heading, major);
+    header.append(avatar, info);
+    card.appendChild(header);
 
-    if (
-        Array.isArray(user.matchingSkills) &&
-        user.matchingSkills.length
-    ) {
-        const skills = document.createElement("p");
-        skills.textContent =
-            "Matching skills: " + user.matchingSkills.join(", ");
+    if (Array.isArray(user.matchingSkills) &&
+        user.matchingSkills.length) {
 
-        card.appendChild(skills);
+        const skillsSection = document.createElement("div");
+        skillsSection.className = "student-skills";
+
+        const label = document.createElement("p");
+        label.className = "student-skills-label";
+        label.textContent = "Matching Skills";
+
+        const tags = document.createElement("div");
+        tags.className = "student-skill-tags";
+
+        user.matchingSkills.forEach(skill => {
+            const tag = document.createElement("span");
+            tag.className = "student-skill-tag";
+            tag.textContent = skill;
+            tags.appendChild(tag);
+        });
+
+        skillsSection.append(label, tags);
+        card.appendChild(skillsSection);
     }
 
     const link = document.createElement("a");
-    link.href =
-        "user-profile.html?id=" + encodeURIComponent(user.id);
+    link.className = "student-profile-button";
+    link.href = "user-profile.html?id=" +
+        encodeURIComponent(user.id);
+    link.textContent = "View Profile \u2192";
+    link.setAttribute("aria-label", "View profile of " + name);
 
-    link.textContent =
-        "View Profile: " + (user.name || "Unknown student");
     card.appendChild(link);
 
     return card;

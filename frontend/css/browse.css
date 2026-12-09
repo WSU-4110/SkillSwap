@@ -1,0 +1,159 @@
+/* Student directory layout */
+
+#search-results,
+#suggested-users,
+#all-users {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+/* Student profile cards */
+
+.student-card {
+    background: #ffffff;
+    border: 1px solid #dce8df;
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    box-shadow: 0 3px 12px rgba(0, 60, 35, 0.06);
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.student-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 60, 35, 0.12);
+}
+
+.student-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.student-avatar {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e0f0e6;
+    color: #006b3f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.student-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.student-info h3 {
+    color: #174c36;
+    font-size: 19px;
+    margin: 0 0 5px;
+}
+
+.student-major {
+    color: #64756b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Matching skill tags */
+
+.student-skills-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #52665a;
+    margin: 0 0 8px;
+}
+
+.student-skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.student-skill-tag {
+    background: #edf6ef;
+    color: #006b3f;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* View Profile button */
+
+.browse-page .student-profile-button {
+    display: block;
+    background: #006b3f;
+    color: #ffffff;
+    padding: 11px 16px;
+    border-radius: 9px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: auto;
+    transition: background 0.2s ease;
+}
+
+.browse-page .student-profile-button:hover {
+    background: #004d2d;
+    color: #ffffff;
+}
+
+.student-profile-button:focus-visible {
+    outline: 3px solid #d4a900;
+    outline-offset: 3px;
+}
+
+/* Empty states */
+
+#search-results > .skills-box,
+#suggested-users > .skills-box,
+#all-users > .skills-box {
+    grid-column: 1 / -1;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+    #search-results,
+    #suggested-users,
+    #all-users {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .student-card {
+        padding: 16px;
+    }
+
+    .student-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .student-card,
+    .student-profile-button {
+        transition: none;
+    }
+
+    .student-card:hover {
+        transform: none;
+    }
+}
