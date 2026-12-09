@@ -1,0 +1,96 @@
+
+@startuml
+title SkillSwap - Sprint 3 Backend
+skinparam classAttributeIconSize 0
+
+class "submit-review.js" as SubmitReview <<Express Router>> {
+  + POST /
+}
+
+class "view-reviews.js" as ViewReviews <<Express Router>> {
+  + GET /:userId
+}
+
+class "user-ranking.js" as UserRanking <<Express Router>> {
+  + GET /
+}
+
+class "search-users.js" as SearchUsers <<Express Router>> {
+  + GET /
+}
+
+class "skill-matches.js" as SkillMatches <<Express Router>> {
+  + GET /
+}
+
+class SkillMatchesController {
+  + SkillMatchesController(db)
+  + findMatches(req, res)
+}
+
+class "review-validation.js" as ReviewValidation <<Utility>> {
+  + isValidMeetingId(meetingId)
+  + isValidRating(rating)
+  + isValidComment(comment)
+}
+
+class "db.js" as DB <<Shared Module>> {
+  + db : ConnectionPool
+}
+
+class "MySQL ConnectionPool" as Pool {
+  + query(sql, params)
+  + execute(sql, params)
+}
+
+SubmitReview ..> ReviewValidation : validates input
+SubmitReview ..> DB : saves reviews
+ViewReviews ..> DB : retrieves reviews
+UserRanking ..> DB : calculates rankings
+SearchUsers ..> DB : searches users
+
+SkillMatches --> SkillMatchesController : delegates
+SkillMatches ..> DB : supplies pool
+SkillMatchesController ..> Pool : receives pool
+
+DB --> "1" Pool : creates and exports
+
+note right of SubmitReview
+  FR14
+  Authentication
+  Meeting validation
+  Duplicate review prevention
+  Review submission
+end note
+
+note right of ViewReviews
+  FR15 and NEW04
+  Average rating
+  Review count
+  Rating filtering
+  Date sorting
+end note
+
+note right of UserRanking
+  FR17
+  Average rating ranking
+  Total review count
+end note
+
+note right of SearchUsers
+  NEW04
+  Teaching skill search
+  Major filtering
+end note
+
+note right of SkillMatches
+  Skill matching
+  Suggested users
+end note
+
+note bottom of DB
+  Singleton-style shared pool
+  CommonJS module caching
+end note
+
+@enduml
