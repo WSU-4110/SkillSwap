@@ -145,7 +145,7 @@ reviewForm.addEventListener("submit", async function (event) {
         showReviewStatus("Please select a completed meeting.", "error");
         return;
     }
-    if (selectedRating < 1 || selectedRating > 5) {
+    if (!Number.isInteger(selectedRating) || selectedRating < 1 || selectedRating > 5) {
         showReviewStatus("Please select a rating from 1 to 5.", "error");
         return;
     }
@@ -170,7 +170,13 @@ reviewForm.addEventListener("submit", async function (event) {
             window.location.href = "login.html";
             return;
         }
-        const data = await response.json();
+               let data;
+        try {
+            data = await response.json();
+        } catch (error) {
+            showReviewStatus("The server returned an invalid response. Please try again.", "error");
+            return;
+        }
         if (response.status === 409) {
             removeReviewedMeeting(meetingId);
             showReviewStatus(data.message || "You already reviewed this meeting.", "error");
