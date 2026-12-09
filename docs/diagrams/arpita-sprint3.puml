@@ -1,0 +1,82 @@
+@startuml
+title SkillSwap - Arpita Sunnha - Sprint 3
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classBackgroundColor #E7F1F0
+skinparam classBorderColor #006B3F
+
+class ReviewSubmission <<module>> {
+    selectedRating : Number
+    reviewApi : String
+    submitting : Boolean
+    profileUserId : Number
+    --
+    loadReviewMeetings()
+    showReviewStatus(message, type)
+    updateRating(rating)
+    setSubmitting(value)
+    removeReviewedMeeting(meetingId)
+}
+
+class ReviewDisplay <<module>> {
+    - api : String
+    - userId : Number
+    - allReviews : Array
+    - ratingFilter
+    - sortSelect
+    --
+    - loadReviews()
+    - createElement(tag, className, text)
+    - displayStars(element, rating)
+    - renderDistribution(reviews)
+    - createReview(review)
+    - compareReviews(first, second)
+    - renderFilteredReviews()
+    - resetFilters()
+}
+
+class Rankings <<module>> {
+    - api : String
+    - rankingList
+    - rankingCount
+    - retryButton
+    --
+    - loadRankings()
+    - isValidRanking(student)
+    - createRankingCard(student)
+    - createElement(tag, className, text)
+}
+
+class Browse <<module>> {
+    API_URL : String
+    searchVersion : Number
+    --
+    loadStudents(endpoint, listId, statusId, emptyMessage)
+    searchStudents(skill)
+    createStudentCard(user)
+    showBrowseError(status, message)
+    showBrowseStatus(status, message)
+    getBrowseErrorMessage(error, action)
+    showEmptyState(container, title, description)
+    showRetryButton(status, message, retryAction)
+}
+
+class "user-profile.html" as Profile <<page>>
+class "rankings.html" as RankingPage <<page>>
+class "browse.html" as BrowsePage <<page>>
+class "SkillSwap REST API" as API <<backend>>
+
+Profile ..> ReviewSubmission : loads
+Profile ..> ReviewDisplay : loads
+RankingPage ..> Rankings : loads
+BrowsePage ..> Browse : loads
+
+ReviewSubmission ..> API : retrieves meetings\nand submits reviews
+ReviewDisplay ..> API : retrieves reviews
+Rankings ..> API : retrieves rankings
+Browse ..> API : retrieves students
+
+Rankings ..> Profile : navigates to
+Browse ..> Profile : navigates to
+@enduml
