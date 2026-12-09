@@ -1,7 +1,7 @@
 
 "use strict";
 
-// FR15 - Ratings and Reviews Display
+// FR15 - Ratings, Reviews, Filtering and Sorting
 (function () {
     const api = "http://localhost:3000/api";
     const userId = Number(new URLSearchParams(window.location.search).get("id"));
@@ -13,6 +13,15 @@
     const distribution = document.getElementById("reviews-distribution");
     const reviewList = document.getElementById("reviews-list");
     const retryButton = document.getElementById("reviews-retry");
+
+    // Filtering and sorting controls.
+    const controls = document.getElementById("reviews-controls");
+    const ratingFilter = document.getElementById("reviews-rating-filter");
+    const sortSelect = document.getElementById("reviews-sort");
+    const matchCount = document.getElementById("reviews-match-count");
+    const resetButton = document.getElementById("reviews-reset");
+
+    let allReviews = [];
 
     // Create elements without interpreting user content as HTML.
     function createElement(tag, className, text) {
@@ -107,10 +116,94 @@
         return item;
     }
 
+    // Compare review dates and use review IDs to break ties.
+    // Reviews with invalid dates appear last in either sort order.
+    function compareReviews(first, second) {
+        const firstDate = first.created_at
+            ? new Date(first.created_at).getTime()
+            : NaN;
+
+        const secondDate = second.created_at
+            ? new Date(second.created_at).getTime()
+            : NaN;
+
+        const oldestFirst = sortSelect.value === "oldest";
+
+        if (Number.isNaN(firstDate) && !Number.isNaN(secondDate)) {
+            return 1;
+        }
+
+        if (!Number.isNaN(firstDate) && Number.isNaN(secondDate)) {
+            return -1;
+        }
+
+        if (!Number.isNaN(firstDate) &&
+            !Number.isNaN(secondDate) &&
+            firstDate !== secondDate) {
+            return oldestFirst
+                ? firstDate - secondDate
+                : secondDate - firstDate;
+        }
+
+        return oldestFirst
+            ? Number(first.id) - Number(second.id)
+            : Number(second.id) - Number(first.id);
+    }
+
+    // Apply filters without modifying the original review collection.
+    function renderFilteredReviews() {
+        const selectedRating = ratingFilter.value;
+
+        const filteredReviews = allReviews.filter(review =>
+            selectedRating === "all" ||
+            Number(review.rating) === Number(selectedRating)
+        );
+
+        filteredReviews.sort(compareReviews);
+
+        reviewList.replaceChildren();
+
+        const reviewLabel = allReviews.length === 1
+            ? "review"
+            : "reviews";
+
+        matchCount.textContent =
+            `Showing ${filteredReviews.length} of ${allReviews.length} ${reviewLabel}`;
+
+        if (filteredReviews.length === 0) {
+            const emptyMessage = createElement(
+                "p",
+                "review-no-matches",
+                "No reviews match your selected rating."
+            );
+
+            reviewList.appendChild(emptyMessage);
+            return;
+        }
+
+        filteredReviews.forEach(function (review) {
+            reviewList.appendChild(createReview(review));
+        });
+    }
+
+    // Restore the default filter and sort settings.
+    function resetFilters() {
+        ratingFilter.value = "all";
+        sortSelect.value = "newest";
+        renderFilteredReviews();
+    }
+
     // Retrieve and display reviews from the FR15 API.
     async function loadReviews() {
         summary.hidden = true;
+        controls.hidden = true;
         retryButton.hidden = true;
+
+        allReviews = [];
+        matchCount.textContent = "";
+        ratingFilter.value = "all";
+        sortSelect.value = "newest";
+
         reviewList.replaceChildren();
         status.hidden = false;
         status.className = "";
@@ -162,6 +255,8 @@
                 throw new Error("Invalid rating information.");
             }
 
+            allReviews = data.reviews.slice();
+
             average.textContent = data.averageRating.toFixed(1);
             displayStars(averageStars, data.averageRating);
 
@@ -169,18 +264,21 @@
                 ? "1 review"
                 : `${data.totalReviews} reviews`;
 
-            renderDistribution(data.reviews);
-
-            data.reviews.forEach(function (review) {
-                reviewList.appendChild(createReview(review));
-            });
+            // Overall ratings remain unchanged when filtering.
+            renderDistribution(allReviews);
+            renderFilteredReviews();
 
             summary.hidden = false;
+            controls.hidden = false;
             status.hidden = true;
 
         } catch (error) {
             summary.hidden = true;
+            controls.hidden = true;
+            allReviews = [];
+            matchCount.textContent = "";
             reviewList.replaceChildren();
+
             status.textContent =
                 "Unable to load reviews. Please try again.";
             status.className = "error";
@@ -188,6 +286,11 @@
         }
     }
 
+    // Register filtering and sorting events.
+    ratingFilter.addEventListener("change", renderFilteredReviews);
+    sortSelect.addEventListener("change", renderFilteredReviews);
+    resetButton.addEventListener("click", resetFilters);
     retryButton.addEventListener("click", loadReviews);
+
     loadReviews();
 })();
