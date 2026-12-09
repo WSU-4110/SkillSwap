@@ -76,7 +76,7 @@ router.get('/', async (req, res) => {
   const user = req.session.userId;
   const [meetings] = await db.execute(
     `SELECT m.id, m.swap_request_id AS swapRequestId, m.status, m.details,
-            DATE_FORMAT(m.starts_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS startsAt,
+            CONCAT(LEFT(DATE_FORMAT(m.starts_at, '%Y-%m-%dT%H:%i:%s.%f'), 23), 'Z') AS startsAt,
             s.sender_id AS senderId, s.recipient_id AS recipientId
      FROM ${joined} WHERE ${participant} ORDER BY m.starts_at, m.id`, [user, user]
   );
