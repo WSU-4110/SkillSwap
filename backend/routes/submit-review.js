@@ -1,3 +1,4 @@
+
 const express = require('express');
 const db = require('../db');
 
@@ -53,12 +54,12 @@ router.post('/', async (req, res) => {
         const meeting = meetings[0];
 
         // Verify meeting participation
-       if (reviewerId !== meeting.sender_id &&
-    reviewerId !== meeting.recipient_id) {
-    return res.status(404).json({
-        message: 'Meeting not found.'
-    });
-}
+        if (reviewerId !== meeting.sender_id &&
+            reviewerId !== meeting.recipient_id) {
+            return res.status(404).json({
+                message: 'Meeting not found.'
+            });
+        }
 
         // Only completed meetings can be reviewed
         if (meeting.status !== 'completed') {
@@ -126,6 +127,32 @@ router.post('/', async (req, res) => {
 
         return res.status(500).json({
             message: 'Unable to save review. Please try again.'
+        });
+    }
+});
+
+// Retrieve meetings already reviewed by the signed-in user.
+router.get('/reviewed-meetings', async (req, res) => {
+    if (!req.session || !req.session.userId) {
+        return res.status(401).json({
+            message: 'Please log in first.'
+        });
+    }
+
+    try {
+        const [reviews] = await db.execute(
+            'SELECT meeting_id FROM reviews WHERE reviewer_id = ?',
+            [req.session.userId]
+        );
+
+        return res.status(200).json({
+            meetingIds: reviews.map(review => review.meeting_id)
+        });
+    } catch (error) {
+        console.error('Review retrieval failed.');
+
+        return res.status(500).json({
+            message: 'Unable to retrieve reviewed meetings.'
         });
     }
 });

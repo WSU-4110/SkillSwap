@@ -187,3 +187,80 @@ describe('FR14 Submit Rating and Review API', () => {
     });
 
 });
+
+
+describe('FR14 Retrieve Previously Reviewed Meetings API', () => {
+
+    test('Rejects unauthenticated users', async () => {
+        const response = await request(createApp())
+            .get('/api/reviews/reviewed-meetings');
+
+        expect(response.status).toBe(401);
+        expect(db.execute).not.toHaveBeenCalled();
+    });
+
+    test('Returns previously reviewed meeting IDs', async () => {
+        db.execute.mockResolvedValueOnce([[
+            { meeting_id: 1 },
+            { meeting_id: 3 }
+        ]]);
+
+        const response = await request(createApp(1))
+            .get('/api/reviews/reviewed-meetings');
+
+        expect(response.status).toBe(200);
+        expect(response.body.meetingIds).toEqual([1, 3]);
+    });
+
+    test('Returns an empty array when no reviews exist', async () => {
+        db.execute.mockResolvedValueOnce([[]]);
+
+        const response = await request(createApp(1))
+            .get('/api/reviews/reviewed-meetings');
+
+        expect(response.status).toBe(200);
+        expect(response.body.meetingIds).toEqual([]);
+    });
+
+    test('Queries reviews only for the signed-in user', async () => {
+        db.execute.mockResolvedValueOnce([[
+            { meeting_id: 5 }
+        ]]);
+
+        const response = await request(createApp(2))
+            .get('/api/reviews/reviewed-meetings?reviewerId=1');
+
+        expect(response.status).toBe(200);
+
+        expect(db.execute).toHaveBeenCalledWith(
+            'SELECT meeting_id FROM reviews WHERE reviewer_id = ?',
+            [2]
+        );
+
+        expect(db.execute).toHaveBeenCalledTimes(1);
+    });
+
+    test('Handles database errors without exposing details', async () => {
+        const consoleSpy = jest
+            .spyOn(console, 'error')
+            .mockImplementation(() => {});
+
+        db.execute.mockRejectedValueOnce(
+            new Error('Database error')
+        );
+
+        try {
+            const response = await request(createApp(1))
+                .get('/api/reviews/reviewed-meetings');
+
+            expect(response.status).toBe(500);
+            expect(response.body.message).toBe(
+                'Unable to retrieve reviewed meetings.'
+            );
+        } finally {
+            consoleSpy.mockRestore();
+        }
+    });
+
+});
+
