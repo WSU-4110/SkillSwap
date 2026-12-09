@@ -30,6 +30,7 @@ app.use(express.json());
 app.use(session({
   name: 'skillswap.sid',
   secret: process.env.SESSION_SECRET,
+  rolling: true,
   resave: false,
   saveUninitialized: false,
   cookie: {
@@ -41,19 +42,7 @@ app.use(session({
 }));
 
 
-// Recheck access for signed-in requests, including existing sessions.
-app.use('/api', async (req, res, next) => {
-  if (!req.session.userId) return next();
-  const [[account]] = await db.execute(
-    'SELECT is_suspended, session_version FROM users WHERE id = ?', [req.session.userId]
-  );
-  if (account && !account.is_suspended && account.session_version === (req.session.version ?? 0)) return next();
-  req.session.destroy(error => {
-    if (error) return next(error);
-    res.clearCookie('skillswap.sid', { path: '/' });
-    res.status(401).json({ message: 'Session ended. Please log in again.' });
-  });
-});
+app.use('/api', require('./middleware/check-session'));
 
 // =========================
 // PROFILE IMAGE SETUP
@@ -148,6 +137,7 @@ app.post('/api/register', async (req, res) => {
         });
       }
 
+      req.session.startedAt = Date.now();
       req.session.userId = result.insertId;
 
       req.session.save(error => {
@@ -249,6 +239,7 @@ app.post('/api/login', async (req, res) => {
         });
       }
 
+      req.session.startedAt = Date.now();
       req.session.userId = user.id;
       req.session.version = user.session_version;
 
@@ -280,6 +271,10 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
+
+app.get('/api/session', requireLogin, (req, res) => {
+  res.json({ userId: req.session.userId, absoluteExpiresAt: req.session.startedAt + 8 * 60 * 60 * 1000 });
+});
 
 // Logout
 app.post('/api/logout', requireLogin, (req, res) => {
@@ -646,6 +641,13 @@ app.use('/api/reviews', require('./routes/submit-review'));
 app.use('/api/rankings', require('./routes/user-ranking'));
 // FR15 - View Ratings and Reviews API
 app.use('/api/reviews', require('./routes/view-reviews'));
+app.use('/api', (error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const status = error.status >= 400 && error.status < 500 ? error.status : 500;
+  if (status === 500) console.error('API request failed:', error.code || error.name);
+  res.status(status).json({ message: status === 500 ? 'Unable to complete request.' : 'Invalid request.' });
+});
+
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });
