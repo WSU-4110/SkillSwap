@@ -254,6 +254,10 @@ async function loadRequests(offset = 0) {
 
                 card.append(name, requestDate, status);
 
+                    if (request.status === "accepted") {
+                    card.appendChild(createScheduleMeetingButton(request));
+                }
+
                 if (request.status === "pending") {
 
                     // =========================
@@ -318,6 +322,12 @@ async function loadRequests(offset = 0) {
                                 acceptButton.textContent = "Accepted";
                                 acceptButton.disabled = true;
                                 rejectButton.disabled = true;
+
+                                request.status = "accepted";
+
+                                requestActions.replaceChildren(
+                                    createScheduleMeetingButton(request)
+                                );
 
                                 showRequestStatus(
                                     "Swap request accepted successfully!"
@@ -474,4 +484,132 @@ loadMoreButton.addEventListener("click", () => {
 // INITIALIZE REQUESTS
 // =========================
 
-loadRequests();
+// =========================
+// FR13: MEETING SCHEDULING
+// =========================
+
+const meetingDialog = document.getElementById("meeting-dialog");
+const meetingForm = document.getElementById("meeting-form");
+const meetingStatus = document.getElementById("meeting-status");
+
+let selectedSwapRequestId = null;
+
+function createScheduleMeetingButton(request) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "swap-request-button";
+    button.textContent = "Schedule Meeting";
+
+    button.addEventListener("click", () => {
+        selectedSwapRequestId = request.id;
+
+        meetingForm.reset();
+        meetingStatus.textContent = "";
+
+        document.getElementById("meeting-student").textContent =
+            "Schedule a skill swap with " +
+            (request.senderName || "this student");
+
+        const now = new Date();
+
+        document.getElementById("meeting-date").min =
+            now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+
+        meetingDialog.showModal();
+    });
+
+    return button;
+}
+
+document.getElementById("close-meeting-dialog")
+    ?.addEventListener("click", () => {
+        meetingDialog.close();
+    });
+
+    meetingForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const date = document.getElementById("meeting-date").value;
+    const time = document.getElementById("meeting-time").value;
+    const details = document.getElementById("meeting-details").value.trim();
+    const submitButton = document.getElementById("schedule-meeting-btn");
+    const closeButton = document.getElementById("close-meeting-dialog");
+
+    const meetingDate = new Date(`${date}T${time}`);
+
+    if (
+        Number.isNaN(meetingDate.getTime()) ||
+        meetingDate.getTime() <= Date.now()
+    ) {
+        meetingStatus.textContent = "Please select a future date and time.";
+        meetingStatus.style.color = "#991b1b";
+        return;
+    }
+
+    submitButton.disabled = true;
+    closeButton.disabled = true;
+    submitButton.textContent = "Scheduling...";
+    meetingStatus.textContent = "";
+
+    try {
+        const response = await fetch(`${API_URL}/api/meetings`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                swapRequestId: selectedSwapRequestId,
+                startsAt: meetingDate.toISOString(),
+                details: details
+            })
+        });
+
+        if (response.status === 401) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+
+            throw new Error(
+                data.message || "Unable to schedule meeting."
+            );
+        }
+
+        meetingDialog.close();
+        showRequestStatus("Meeting scheduled successfully!");
+
+    } catch (error) {
+        meetingStatus.textContent =
+            error instanceof TypeError
+                ? "Unable to connect. Please try again."
+                : error.message;
+
+        meetingStatus.style.color = "#991b1b";
+
+    } finally {
+        submitButton.disabled = false;
+        closeButton.disabled = false;
+        submitButton.textContent = "Schedule Meeting";
+    }
+});
+
+if (typeof module === "undefined" || !module.exports) {
+    loadRequests();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+        showRequestError,
+        showRequestStatus,
+        getRequestErrorMessage,
+        showRequestsEmptyState,
+        showRequestsRetryButton,
+        loadRequests
+    };
+}
