@@ -1,0 +1,110 @@
+@startuml
+title SkillSwap - Sprint 3 Frontend\nAlaa Fadel
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classBackgroundColor #E8EEFA
+skinparam classBorderColor #45638A
+skinparam ArrowColor #45638A
+
+package "Frontend" {
+
+  class "session-management.js" as Session <<module>> {
+    Session expiration monitoring
+    Expiration warning
+    Unauthorized redirect
+    Logout notification
+  }
+
+  class "report-user.js" as Report <<module>> {
+    Report dialog
+    Report reason validation
+    Self-report prevention
+    Report submission
+  }
+
+  class "admin-dashboard.js" as Dashboard <<module>> {
+    Total users
+    Suspended users
+    Open reports
+    Loading and error handling
+  }
+
+  class "admin-management.js" as Management <<module>> {
+    Display users
+    Display reports
+    Suspend or reactivate users
+    Resolve reports
+  }
+
+  class "accessibility.css" as Accessibility <<stylesheet>> {
+    Keyboard focus indicators
+    Skip-to-content styling
+    Reduced motion support
+    Mobile input styling
+  }
+
+  class "user-profile.html" as Profile <<page>>
+  class "admin-dashboard.html" as DashboardPage <<page>>
+  class "admin-management.html" as ManagementPage <<page>>
+  class "Shared frontend pages" as Pages <<pages>>
+}
+
+package "Backend API" {
+
+  class "Session API" as SessionAPI <<interface>> {
+    Session status
+    Session expiration
+    Authentication
+  }
+
+  class "Reporting API" as ReportAPI <<interface>> {
+    POST /api/reports
+  }
+
+  class "Admin API" as AdminAPI <<interface>> {
+    GET /api/admin/stats
+    GET /api/admin/users
+    GET /api/admin/reports
+    PATCH /api/admin/users/:id
+    PATCH /api/admin/reports/:id
+  }
+}
+
+Profile ..> Report : uses
+DashboardPage ..> Dashboard : uses
+ManagementPage ..> Management : uses
+
+Pages ..> Session : monitors session
+Pages ..> Accessibility : shared styling
+
+Session ..> SessionAPI : checks session
+Report ..> ReportAPI : submits report
+Dashboard ..> AdminAPI : retrieves statistics
+Management ..> AdminAPI : manages users and reports
+
+Dashboard ..> Session : session handling
+Management ..> Session : session handling
+
+note bottom of Report
+  FR16 - Report User
+  PR #117
+end note
+
+note bottom of Session
+  NEW02 - Session Management
+  PRs #114 and #118
+end note
+
+note bottom of Accessibility
+  NFR04 - Accessibility
+  PR #121
+end note
+
+legend bottom
+  Admin Dashboard: PR #119
+  Admin Management: PR #120
+  Diagram represents individual Sprint 3 implementations.
+endlegend
+
+@enduml
