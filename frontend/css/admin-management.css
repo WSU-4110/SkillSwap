@@ -1,0 +1,96 @@
+.admin-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 18px 5%;
+    background: #075e46;
+    color: white;
+}
+
+.admin-nav a {
+    color: white;
+    text-decoration: none;
+}
+
+.admin-management {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.admin-management section {
+    margin-top: 30px;
+}
+
+.admin-table-container {
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+.admin-management table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-management caption {
+    padding: 12px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.admin-management th,
+.admin-management td {
+    padding: 14px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.admin-management th {
+    background: #eef5f1;
+    color: #222;
+}
+
+.admin-management button {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    background: #075e46;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-management button.suspend {
+    background: #b42318;
+}
+
+.admin-management button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-management :focus-visible,
+.admin-nav a:focus-visible {
+    outline: 3px solid #b77900;
+    outline-offset: 3px;
+}
+
+.admin-management [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 700px) {
+    .admin-management {
+        margin: 10px auto;
+        padding: 12px;
+    }
+
+    .admin-management th,
+    .admin-management td {
+        padding: 10px;
+    }
+}

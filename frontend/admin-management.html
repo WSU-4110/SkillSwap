@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Management - SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin-management.css">
+</head>
+<body>
+    <nav class="admin-nav">
+        <strong>SkillSwap</strong>
+        <a href="home.html">Home</a>
+        <a href="admin-dashboard.html">Dashboard</a>
+        <a href="admin-management.html">Management</a>
+    </nav>
+
+    <main class="admin-management">
+        <h1>Admin Management</h1>
+
+        <p id="management-status" role="status" aria-live="polite">
+            Loading...
+        </p>
+
+        <button id="management-refresh" type="button">
+            Refresh
+        </button>
+
+        <div id="management-content" hidden>
+            <section>
+                <h2>Manage Users</h2>
+
+                <div class="admin-table-container">
+                    <table>
+                        <caption>Registered users</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Role</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section>
+                <h2>Manage Reports</h2>
+
+                <div class="admin-table-container">
+                    <table>
+                        <caption>Submitted user reports</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Reporter</th>
+                                <th scope="col">Reported User</th>
+                                <th scope="col">Reason</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-reports"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/session-management.js"></script>
+    <script src="js/admin-management.js"></script>
+</body>
+</html>
