@@ -53,9 +53,11 @@
             font-weight: 500;
         }
     </style>
+    <link rel="stylesheet" href="css/accessibility.css">
 </head>
 
 <body class="dashboard-page">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <!-- Navigation -->
     <nav>
@@ -100,7 +102,7 @@
     </nav>
 
     <!-- Logged-in Dashboard -->
-    <main class="dashboard-main">
+    <main class="dashboard-main" id="main-content" tabindex="-1">
 
         <section
             class="dashboard-welcome"

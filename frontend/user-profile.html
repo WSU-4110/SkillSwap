@@ -37,9 +37,11 @@
             display: none !important;
         }
     </style>
+    <link rel="stylesheet" href="css/accessibility.css">
 </head>
 
 <body class="student-profile-page">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <nav>
         <a href="home.html" class="logo">
             <img src="images/logo.png" alt="SkillSwap logo">
@@ -59,7 +61,7 @@
         </div>
     </nav>
 
-    <main class="profile-page">
+    <main class="profile-page" id="main-content" tabindex="-1">
         <a href="browse.html" class="back-browse-button">← Back to Browse</a>
 
         <p id="user-profile-status" role="status" aria-live="polite">

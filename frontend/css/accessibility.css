@@ -1,0 +1,46 @@
+/* Shared keyboard accessibility */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #075e46;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 2px white;
+}
+
+.skip-link {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    padding: 12px 20px;
+    background: #075e46;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    z-index: 10000;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    outline: 3px solid #222;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (max-width: 600px) {
+    input, select, textarea {
+        font-size: 16px;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}

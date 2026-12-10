@@ -561,9 +561,11 @@
             display: none !important;
         }
     </style>
+    <link rel="stylesheet" href="css/accessibility.css">
 </head>
 
 <body class="modern-messages-page">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <nav>
         <a href="home.html" class="logo">
@@ -587,7 +589,7 @@
         </div>
     </nav>
 
-    <main class="messages-page">
+    <main class="messages-page" id="main-content" tabindex="-1">
 
         <a href="browse.html" class="back-browse-button">
             &larr; Back to Browse
